@@ -43,6 +43,22 @@ Decoration level: ${f.worksheetDecorationLevel || 'Balanced, attractive but uncl
 Worksheet language: ${f.worksheetLanguage || 'English'}
 Custom language (if selected): ${f.customWorksheetLanguage || 'Not applicable'}
 Activity type: ${f.activity}
+${f.activity === 'Cut and paste' ? `
+MANDATORY CUT-AND-PASTE ACTIVITY VARIETY RULES
+- Create a genuinely varied hands-on activity pack. Do not default to a collection made mostly or entirely of matching and sorting pages.
+- Select and combine suitable activity families from: building/assembly (put separate components together to make an object, character or creature); decorating (add toppings, accessories, patterns or details); constructing scenes or objects; completing missing parts; matching; sorting/classifying; sequencing/ordering; and open-ended creative design.
+- Make building, assembly, decorating and construction prominent whenever they fit the theme and learning objective. Matching is only one possible activity type and must not dominate the pack.
+- Vary the activity format from page to page. For a 10-page pack, aim for a balanced mix such as 3–4 build/decorate/construct activities, 2–3 complete/match/sort/sequence activities, and 1–2 open-ended creative activities, adapting the exact mix to the theme, age, learning objective and page count. Do not force an unsuitable activity merely to meet a quota.
+- Every cut-and-paste page must contain actual, specifically described cut-out pieces, clearly marked cutting boundaries, suitable blank placement or assembly areas, and concise child-friendly instructions explaining what to do with the pieces.
+- For assembly/building pages, specify every component and its quantity (for example head, body, legs, tail, toppings, layers, decorations or accessories), explain how the pieces fit together, and provide a clear assembly guide, faint placement guide or open construction area as appropriate. Do not reduce a building activity to matching a complete picture.
+- For decorating pages, provide a base object plus a varied set of separate decorations that children choose and attach.
+- For scene-construction pages, provide a scene or background with distinct placement zones and separate movable pieces. State the intended placement logic where there is a correct answer; allow creative placement where the task is open-ended.
+- For missing-part activities, show the incomplete object and provide the exact missing pieces as cut-outs.
+- For matching, sorting and sequencing pages, include all actual picture cards and empty response/placement areas. Matching partners must be visually exact where identical matching is required.
+- For open-ended creative pages, provide compatible mix-and-match components, a generous creation area and space to name or describe the creation when age-appropriate. State that answers may vary.
+- Ensure the activity sequence progresses from guided assembly or construction toward more independent choices and creative design when appropriate.
+- In Stage 2, explicitly identify the different activity families used and explain the progression. In Stage 3, specify exact pieces, quantities, labels, placement areas and instructions for every page. In Stage 4, create a complete standalone printable page prompt for every page, showing all cut-out pieces and the working/assembly area together. In Stage 5, provide answers for closed tasks and state that creative answers may vary. In Stage 6, verify activity variety, piece counts, cutting guides, placement areas and assembly logic page by page.
+` : ''}
 Learning objective: ${f.objective || '[Define a clear, measurable learning objective]'}
 Difficulty: ${f.difficulty}
 Interior worksheet pages: ${f.worksheetPages === 'Custom number' ? (f.worksheetCustomPages || 'Custom number not specified') : (f.worksheetPages || 'Automatic')}

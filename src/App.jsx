@@ -37,6 +37,10 @@ Working title: ${f.title || '[Suggest a suitable title]'}
 Target age: ${f.age}
 Learning subject / topic: ${f.subject || '[Suggest a suitable subject or topic]'}
 Illustration theme: ${f.worksheetTheme === 'Custom theme' ? (f.customWorksheetTheme || 'Custom theme not specified') : (f.worksheetTheme || 'No specific theme selected; choose a restrained visual direction appropriate to the learning topic')}
+Illustration / visual style: ${f.worksheetIllustrationStyle || 'Cute clean cartoon'}
+Decoration level: ${f.worksheetDecorationLevel || 'Balanced, attractive but uncluttered'}
+Worksheet language: ${f.worksheetLanguage || 'English'}
+Custom language (if selected): ${f.customWorksheetLanguage || 'Not applicable'}
 Activity type: ${f.activity}
 Learning objective: ${f.objective || '[Define a clear, measurable learning objective]'}
 Difficulty: ${f.difficulty}
@@ -45,6 +49,23 @@ Separate cover page: ${f.worksheetIncludeCover ? 'Yes, include one separate cove
 Total designed pages: ${f.worksheetPages === 'Custom number' && f.worksheetCustomPages ? Number(f.worksheetCustomPages) + (f.worksheetIncludeCover ? 1 : 0) : (f.worksheetPages === 'Automatic' ? 'Determine an appropriate number' : parseInt(f.worksheetPages, 10) + (f.worksheetIncludeCover ? 1 : 0))}
 Paper size: ${f.paperSize || 'A4 portrait'}
 Visual theme / art direction: ${f.worksheetStyle || 'Cheerful, child-friendly and uncluttered'}
+
+MANDATORY LANGUAGE RULES
+- Write all student-facing titles, instructions, labels, questions, answer choices, teacher notes and cover wording in the selected worksheet language.
+- Keep the learning content, meaning, quantities, answers and difficulty unchanged when changing language.
+- Use natural, age-appropriate wording for the selected language, not awkward word-for-word translations.
+- For a bilingual worksheet, show both selected languages clearly and consistently without overcrowding the page. Keep each instruction concise and place the second-language version directly below or beside the first.
+- Keep proper names, numerals and letter-learning targets accurate. Do not translate the target letters being taught.
+- If a custom language is supplied, use that language throughout and clearly flag any wording that needs native-speaker review.
+
+MANDATORY ILLUSTRATION STYLE AND PAGE DECORATION RULES
+- Apply the selected illustration / visual style consistently across the cover and all interior pages.
+- Follow the selected decoration level. Attractive does not mean crowded: keep the learning task visually dominant.
+- Use decorative characters, motifs and accents sparingly and place them outside tracing paths, writing areas, matching lines, answer spaces and other working areas.
+- Preserve generous white space, clear visual hierarchy, readable text and adequate response areas.
+- Do not add decorative objects that could be mistaken for answers or countable items.
+- Keep illustration detail and contrast appropriate for the selected activity. For tracing and handwriting, never place textures or artwork behind the letter paths.
+- If the selected style is minimalist, use only small purposeful accents. If the selected style is more illustrative, keep the main worksheet task clear and uncluttered.
 
 MANDATORY ILLUSTRATION THEME RULES
 - Apply the selected illustration theme consistently across the cover and all interior pages.
@@ -169,7 +190,7 @@ function App() {
     bookSize: '20 × 20 cm square', customSize: '', orientation: 'Square', textPlacement: 'Text below illustration', illustrationPlacement: 'One full-page illustration per story page',
     bleed: '3 mm', safeMargin: '10 mm', pageNumbering: 'Manual (leave blank space)', pageNumberPosition: 'Bottom center', footerSpace: 'Small',
     illustrationStyle: 'Soft watercolor', palette: 'Warm natural woodland palette', lighting: 'Soft, gentle natural lighting', consistency: 'Character locked', backgroundDetail: 'Moderate detail, uncluttered', composition: 'Clear focal point with child-friendly framing', customStyle: '', negativePrompt: 'No extra characters, no inconsistent clothing, no distorted anatomy, no watermarks, no logos, no unrequested lettering or text.',
-    subject: '', worksheetTheme: '', customWorksheetTheme: '', activity: 'Tracing', objective: '', difficulty: 'Beginner', worksheetPages: 'Automatic', worksheetCustomPages: '', worksheetIncludeCover: false, paperSize: 'A4 portrait', worksheetStyle: 'Cheerful, child-friendly and uncluttered'
+    subject: '', worksheetTheme: '', customWorksheetTheme: '', worksheetIllustrationStyle: 'Cute clean cartoon', worksheetDecorationLevel: 'Balanced, attractive but uncluttered', worksheetLanguage: 'English', customWorksheetLanguage: '', activity: 'Tracing', objective: '', difficulty: 'Beginner', worksheetPages: 'Automatic', worksheetCustomPages: '', worksheetIncludeCover: false, paperSize: 'A4 portrait', worksheetStyle: 'Cheerful, child-friendly and uncluttered'
   });
 
   const isStory = page === 'storybook';
@@ -419,6 +440,11 @@ function App() {
             <label className="field full"><span>Learning subject or topic</span><input value={form.subject} onChange={e => update('subject', e.target.value)} placeholder="e.g. Uppercase letters A–E, counting to 10"/></label>
             <label className="field"><span>Illustration theme</span><select value={form.worksheetTheme} onChange={e => update('worksheetTheme', e.target.value)}><option value="">Choose a theme (optional)</option><option>Animals</option><option>Plants &amp; Nature</option><option>Ocean Life</option><option>Dinosaurs</option><option>Space</option><option>Transportation</option><option>Insects &amp; Butterflies</option><option>Weather &amp; Seasons</option><option>Food &amp; Fruits</option><option>Community Helpers</option><option>Fairy Tales &amp; Fantasy</option><option>Custom theme</option><option>No specific theme</option></select></label>
             {form.worksheetTheme === 'Custom theme' && <label className="field"><span>Describe your custom theme</span><input value={form.customWorksheetTheme} onChange={e => update('customWorksheetTheme', e.target.value)} placeholder="e.g. Woodland fairies and mushrooms"/></label>}
+            <label className="field"><span>Illustration / visual style</span><select value={form.worksheetIllustrationStyle} onChange={e => update('worksheetIllustrationStyle', e.target.value)}><option>Cute clean cartoon</option><option>Soft watercolor</option><option>Flat vector illustration</option><option>Hand-drawn storybook</option><option>Pastel doodle</option><option>Paper-cut collage</option><option>Bold simple outlines</option><option>Minimal line art</option><option>Realistic educational illustration</option><option>Custom visual style</option></select></label>
+            {form.worksheetIllustrationStyle === 'Custom visual style' && <label className="field"><span>Describe your visual style</span><input value={form.worksheetStyle} onChange={e => update('worksheetStyle', e.target.value)} placeholder="e.g. Soft gouache with warm outlines"/></label>}
+            <label className="field"><span>Decoration level</span><select value={form.worksheetDecorationLevel} onChange={e => update('worksheetDecorationLevel', e.target.value)}><option>Minimal, mostly white space</option><option>Balanced, attractive but uncluttered</option><option>Playful, more decorative accents</option></select></label>
+            <label className="field"><span>Worksheet language</span><select value={form.worksheetLanguage} onChange={e => update('worksheetLanguage', e.target.value)}><option>English</option><option>Bahasa Indonesia</option><option>Bilingual: English + Bahasa Indonesia</option><option>Custom language</option></select></label>
+            {form.worksheetLanguage === 'Custom language' && <label className="field"><span>Enter worksheet language</span><input value={form.customWorksheetLanguage} onChange={e => update('customWorksheetLanguage', e.target.value)} placeholder="e.g. Spanish, Mandarin Chinese"/></label>}
             <label className="field"><span>Activity type</span><select value={form.activity} onChange={e => update('activity', e.target.value)}>{['Tracing','Matching','Counting','Coloring','Cut and paste','Sorting','Mazes','Patterns','Phonics','Writing','Mixed activity pack'].map(v => <option key={v}>{v}</option>)}</select></label>
             <label className="field"><span>Learning objective</span><input value={form.objective} onChange={e => update('objective', e.target.value)} placeholder="e.g. Recognize and trace numbers 1–10"/></label>
             <label className="field"><span>Number of interior pages</span><select value={form.worksheetPages} onChange={e => update('worksheetPages', e.target.value)}><option>Automatic</option><option>1 page</option><option>2 pages</option><option>3 pages</option><option>4 pages</option><option>5 pages</option><option>6 pages</option><option>10 pages</option><option value="Custom number">Custom number</option></select></label>

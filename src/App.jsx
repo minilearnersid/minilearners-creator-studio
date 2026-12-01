@@ -38,6 +38,7 @@ Target age: ${f.age}
 Learning subject / topic: ${f.subject || '[Suggest a suitable subject or topic]'}
 Illustration theme: ${f.worksheetTheme === 'Custom theme' ? (f.customWorksheetTheme || 'Custom theme not specified') : (f.worksheetTheme || 'No specific theme selected; choose a restrained visual direction appropriate to the learning topic')}
 Illustration / visual style: ${f.worksheetIllustrationStyle || 'Cute clean cartoon'}
+Colour palette: ${f.worksheetColourPalette === 'Custom colours' ? (f.customWorksheetColours || 'Custom palette not specified') : (f.worksheetColourPalette || 'Automatic Palette')}
 Decoration level: ${f.worksheetDecorationLevel || 'Balanced, attractive but uncluttered'}
 Worksheet language: ${f.worksheetLanguage || 'English'}
 Custom language (if selected): ${f.customWorksheetLanguage || 'Not applicable'}
@@ -57,6 +58,18 @@ MANDATORY LANGUAGE RULES
 - For a bilingual worksheet, show both selected languages clearly and consistently without overcrowding the page. Keep each instruction concise and place the second-language version directly below or beside the first.
 - Keep proper names, numerals and letter-learning targets accurate. Do not translate the target letters being taught.
 - If a custom language is supplied, use that language throughout and clearly flag any wording that needs native-speaker review.
+
+MANDATORY COLOUR PALETTE RULES
+- Apply the selected colour palette consistently across the cover and all interior pages in this worksheet collection.
+- Automatic Palette: choose a harmonious palette that complements the illustration theme and visual style; do not default to MiniLearners brand colours unless they suit the selected theme.
+- Pastel Rainbow: use soft, balanced pink, blue, lavender, yellow and mint accents.
+- Bright & Playful: use vivid, cheerful colours while preserving strong readability and avoiding visual overload.
+- Soft Earthy: use terracotta, mustard, warm beige and olive tones.
+- Ocean Colours: use aqua, turquoise, coral and blue tones.
+- Monochrome: use black, white and grey, with clear contrast and ink-friendly fills.
+- Custom Colours: follow the creator's supplied colour names or hex values consistently.
+- Keep tracing paths, writing areas, answer spaces and essential text high-contrast and easy to see. Colour must never reduce task clarity.
+- Do not force one accent colour onto every worksheet element; use a balanced palette with clear visual hierarchy.
 
 MANDATORY ILLUSTRATION STYLE AND PAGE DECORATION RULES
 - Apply the selected illustration / visual style consistently across the cover and all interior pages.
@@ -190,7 +203,7 @@ function App() {
     bookSize: '20 × 20 cm square', customSize: '', orientation: 'Square', textPlacement: 'Text below illustration', illustrationPlacement: 'One full-page illustration per story page',
     bleed: '3 mm', safeMargin: '10 mm', pageNumbering: 'Manual (leave blank space)', pageNumberPosition: 'Bottom center', footerSpace: 'Small',
     illustrationStyle: 'Soft watercolor', palette: 'Warm natural woodland palette', lighting: 'Soft, gentle natural lighting', consistency: 'Character locked', backgroundDetail: 'Moderate detail, uncluttered', composition: 'Clear focal point with child-friendly framing', customStyle: '', negativePrompt: 'No extra characters, no inconsistent clothing, no distorted anatomy, no watermarks, no logos, no unrequested lettering or text.',
-    subject: '', worksheetTheme: '', customWorksheetTheme: '', worksheetIllustrationStyle: 'Cute clean cartoon', worksheetDecorationLevel: 'Balanced, attractive but uncluttered', worksheetLanguage: 'English', customWorksheetLanguage: '', activity: 'Tracing', objective: '', difficulty: 'Beginner', worksheetPages: 'Automatic', worksheetCustomPages: '', worksheetIncludeCover: false, paperSize: 'A4 portrait', worksheetStyle: 'Cheerful, child-friendly and uncluttered'
+    subject: '', worksheetTheme: '', customWorksheetTheme: '', worksheetIllustrationStyle: 'Cute clean cartoon', worksheetColourPalette: 'Automatic Palette', customWorksheetColours: '', worksheetDecorationLevel: 'Balanced, attractive but uncluttered', worksheetLanguage: 'English', customWorksheetLanguage: '', activity: 'Tracing', objective: '', difficulty: 'Beginner', worksheetPages: 'Automatic', worksheetCustomPages: '', worksheetIncludeCover: false, paperSize: 'A4 portrait', worksheetStyle: 'Cheerful, child-friendly and uncluttered'
   });
 
   const isStory = page === 'storybook';
@@ -442,6 +455,8 @@ function App() {
             {form.worksheetTheme === 'Custom theme' && <label className="field"><span>Describe your custom theme</span><input value={form.customWorksheetTheme} onChange={e => update('customWorksheetTheme', e.target.value)} placeholder="e.g. Woodland fairies and mushrooms"/></label>}
             <label className="field"><span>Illustration / visual style</span><select value={form.worksheetIllustrationStyle} onChange={e => update('worksheetIllustrationStyle', e.target.value)}><option>Cute clean cartoon</option><option>Soft watercolor</option><option>Flat vector illustration</option><option>Hand-drawn storybook</option><option>Pastel doodle</option><option>Paper-cut collage</option><option>Bold simple outlines</option><option>Minimal line art</option><option>Realistic educational illustration</option><option>Custom visual style</option></select></label>
             {form.worksheetIllustrationStyle === 'Custom visual style' && <label className="field"><span>Describe your visual style</span><input value={form.worksheetStyle} onChange={e => update('worksheetStyle', e.target.value)} placeholder="e.g. Soft gouache with warm outlines"/></label>}
+            <label className="field"><span>Colour palette</span><select value={form.worksheetColourPalette} onChange={e => update('worksheetColourPalette', e.target.value)}><option>Automatic Palette</option><option>Pastel Rainbow</option><option>Bright &amp; Playful</option><option>Soft Earthy</option><option>Ocean Colours</option><option>Monochrome</option><option>Custom Colours</option></select></label>
+            {form.worksheetColourPalette === 'Custom Colours' && <label className="field"><span>Describe your colours</span><input value={form.customWorksheetColours} onChange={e => update('customWorksheetColours', e.target.value)} placeholder="e.g. Lavender, peach, cream and plum; #C8B6E2"/></label>}
             <label className="field"><span>Decoration level</span><select value={form.worksheetDecorationLevel} onChange={e => update('worksheetDecorationLevel', e.target.value)}><option>Minimal, mostly white space</option><option>Balanced, attractive but uncluttered</option><option>Playful, more decorative accents</option></select></label>
             <label className="field"><span>Worksheet language</span><select value={form.worksheetLanguage} onChange={e => update('worksheetLanguage', e.target.value)}><option>English</option><option>Bahasa Indonesia</option><option>Bilingual: English + Bahasa Indonesia</option><option>Custom language</option></select></label>
             {form.worksheetLanguage === 'Custom language' && <label className="field"><span>Enter worksheet language</span><input value={form.customWorksheetLanguage} onChange={e => update('customWorksheetLanguage', e.target.value)} placeholder="e.g. Spanish, Mandarin Chinese"/></label>}

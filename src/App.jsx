@@ -45,6 +45,15 @@ Total designed pages: ${f.worksheetPages === 'Custom number' && f.worksheetCusto
 Paper size: ${f.paperSize || 'A4 portrait'}
 Visual theme / art direction: ${f.worksheetStyle || 'Cheerful, child-friendly and uncluttered'}
 
+MANDATORY PAGE STRUCTURE: ONE ACTIVITY TYPE PER PAGE, MULTIPLE QUESTIONS
+- Every interior worksheet page must focus on ONE activity type and ONE clear learning objective. Do not mix unrelated activity types on the same page.
+- Include multiple questions or exercises within that single activity type. Aim for 3–4 questions per page when the task, age range and layout allow it.
+- Adapt the question count to the selected age, difficulty, activity type, illustration size, response space and page complexity. Use fewer than three only when the task genuinely needs more room or has greater cognitive/fine-motor demands; use more only when the questions remain clear, readable and developmentally appropriate.
+- Keep the same instruction pattern and visual layout across the questions on a page so children can understand the task once and practise it repeatedly.
+- Vary the actual content, examples, objects, letters, numbers or matching pairs across questions, but do not switch the child to a different kind of task mid-page.
+- Progress difficulty gradually from page to page while keeping one activity type per page. A later page may introduce more items, less visual support, more complex examples or a review of the same skill, as appropriate.
+- Do not fill space with decorative content or add unrelated mini-activities. Prioritise meaningful practice, generous response areas and uncluttered page design.
+
 MANDATORY AGE-RANGE AND DIFFICULTY VALIDATION
 Apply this rule to EVERY activity type in this project, not only counting or mathematics. Before writing the worksheet content, determine the actual developmental demands of the selected activity and whether they are appropriate for the full target age range.
 - Do not make the whole product artificially easy simply because the age range includes younger children.
@@ -67,9 +76,12 @@ STAGE 1: WORKSHEET CONCEPT
 
 STAGE 2: LEARNING ARCHITECTURE
 - Break the learning objective into clear, age-appropriate skills.
-- Define the activity sequence and progression.
+- Define the activity sequence and progression across the interior pages.
+- Each page must contain one activity type only, with several questions/exercises that practise that same activity type and learning objective.
+- Aim for 3–4 questions per page where appropriate; adapt the count to age, task complexity, illustration size, response space and fine-motor demands rather than forcing a fixed number.
+- Keep the instruction pattern consistent within each page. Do not combine unrelated task types on one page.
 - Set the difficulty and any prerequisite skills.
-- Ensure the number of activities and cognitive demands are suitable for the target age.
+- Ensure the number of questions within each page and the cognitive demands are suitable for the target age.
 - Avoid unnecessary complexity, excessive instructions or tasks requiring skills beyond the selected age.
 - Explicitly evaluate whether the core task is meaningfully challenging for the selected age range; reject activities that are substantially below the expected level, even if labelled Beginner.
 - Apply age-appropriate validation to every activity type, including matching, counting, tracing, handwriting, colouring, cutting, puzzles, patterns, sorting, sequencing, literacy, science, creative tasks and mixed-activity packs.
@@ -77,8 +89,10 @@ STAGE 2: LEARNING ARCHITECTURE
 
 STAGE 3: COMPLETE WORKSHEET CONTENT
 - Write the exact student-facing title, instructions, questions, labels, tracing content and tasks.
-- Organise the content page by page.
-- Specify the exact number of items, objects, choices or responses required for every activity.
+- Organise the content page by page. Each page must use one activity type only.
+- Include multiple distinct questions/exercises on each page, normally 3–4 when developmentally and visually appropriate. State the exact question count and number each question clearly.
+- All questions on a page must practise the same activity type and learning objective; vary the content, not the task format.
+- Specify the exact number of items, objects, choices or responses required for every question.
 - Ensure every task has a clear, unambiguous correct answer where an answer is expected.
 - Do not use placeholder tasks such as “add some animals” or “draw a few shapes”. Supply the actual content.
 - Keep instructions short, concrete and understandable for the target age.
@@ -86,14 +100,18 @@ STAGE 3: COMPLETE WORKSHEET CONTENT
 
 STAGE 4: PAGE-BY-PAGE LAYOUT AND DESIGN
 - Give a separate layout plan for every page.
-- Specify the placement of headings, instructions, activity elements, illustrations, response areas and page numbers if needed.
+- Each interior page must present ONE activity type only, containing multiple numbered questions/exercises of that same type.
+- Aim for 3–4 questions per page when suitable. Adapt the count to the age range, task demands, illustration scale and available response space. Do not overcrowd a page to reach a target count.
+- Use one concise instruction set for the activity type, then repeat a consistent question layout so children can focus on practising the same skill.
+- Specify the placement of headings, instructions, each question, activity elements, illustrations, response areas and page numbers if needed.
 - Include generous writing, colouring, cutting or tracing space appropriate to this activity.
 - Specify illustration subjects and exact quantities wherever counting is involved.
 - Include paper size, orientation, safe margins and print-friendly background guidance.
 - Keep important content away from trim edges and avoid overcrowded pages.
 - IMPORTANT: The page-generation prompts must create COMPLETE, FINISHED, STANDALONE WORKSHEET PAGES, not isolated illustrations, clipart, character assets or illustration-only scenes.
 - Provide one self-contained complete-page generation prompt for every interior worksheet page. Label each prompt exactly as 'Page 1: [page title]', 'Page 2: [page title]' and so on.
-- Each complete-page prompt must instruct the image generator to render the entire printable worksheet page in the requested paper size and orientation, including the exact student-facing title, exact instruction text, all numbered/lettered activity labels, every required illustration, the correct shuffled arrangement, and all response areas.
+- Each complete-page prompt must instruct the image generator to render the entire printable worksheet page in the requested paper size and orientation, including the exact student-facing title, exact instruction text, all numbered/lettered question labels, every required illustration, the correct shuffled arrangement, and all response areas.
+- Each interior page-generation prompt must explicitly create one activity type only and include the complete set of multiple questions/exercises specified for that page. Keep the task format consistent across all questions on that page. Do not combine counting with matching, comparing, tracing or another different task type unless the selected activity type itself is explicitly a combined format in the brief.
 - For matching activities, include both columns and every matching picture directly in the finished page. Leave the space between corresponding columns clear for children to draw their own matching lines. Do not draw connecting lines, arrows or answer indicators.
 - For tracing activities, include the actual dotted tracing paths and adequate practice space in the finished page. For colouring activities, include the actual outlined images. For cut-and-paste activities, include the actual cut-out pieces and clearly marked cutting areas. Adapt the complete-page prompt to the selected activity type.
 - Repeat exact worksheet wording and content from Stage 3. Do not paraphrase, omit, invent or change questions, labels, numbering, answer choices or quantities.
@@ -118,13 +136,16 @@ STAGE 5: ANSWER KEY AND TEACHER NOTES
 
 STAGE 6: FINAL QUALITY CONTROL
 - Verify age suitability, spelling, grammar, clarity and learning-objective alignment.
-- Conduct an explicit developmental difficulty audit for EVERY activity type and every page. Check actual cognitive demands, prerequisites, vocabulary, instruction length, number of steps and choices, visual discrimination, reasoning, fine-motor demands, and expected independence.
+- Conduct an explicit developmental difficulty audit for EVERY page and every question. Check actual cognitive demands, prerequisites, vocabulary, instruction length, number of steps and choices, visual discrimination, reasoning, fine-motor demands, and expected independence.
+- Verify that every interior page contains exactly one activity type and multiple questions/exercises of that same type. Check the stated question count against the actual page content and answer key.
+- Verify that the number of questions per page is appropriate to the age, task complexity, illustration size and response space. Aim for 3–4 where suitable, but never force a count that causes overcrowding or weakens learning.
 - Reject pages that are substantially too easy or too difficult for the selected age range. Do not treat a Beginner label as permission to create trivial activities.
 - For broad age ranges, verify that the core activity is meaningful for the range and that optional support and extension are clearly identified where useful.
 - Check every count, sequence, question, answer and illustration quantity.
 - Check that all answer-key entries match the actual worksheet tasks.
 - Check the exact number of interior pages separately from any optional cover page. Verify the cover is additional and is not counted as an activity page. Check page size, margins, writing space and print readability.
-- Verify that Stage 4 includes one complete-page generation prompt for every interior page and, when selected, one complete integrated cover prompt. Each interior prompt must include the actual page content, text, illustrations, labels, layout and response areas. The cover prompt must include artwork, exact title, subtitle and age label together. Do not treat illustration-only prompts or separate typography notes as complete deliverables.
+- Verify that Stage 4 includes one complete-page generation prompt for every interior page and, when selected, one complete integrated cover prompt. Each interior prompt must include the actual page content, text, illustrations, labels, layout and response areas.
+- Verify the one-activity-type-per-page rule and the multiple-question structure throughout the package. The question count may adapt by page, but the activity type must remain consistent within each page. The cover prompt must include artwork, exact title, subtitle and age label together. Do not treat illustration-only prompts or separate typography notes as complete deliverables.
 - Identify any assumptions or items that need a human review before publication.
 - End with a concise pass / needs-review checklist. Never mark a check as passed unless it has actually been verified.
 
@@ -134,6 +155,7 @@ GLOBAL QUALITY RULES
 - Keep the visual direction cohesive across all pages.
 - Use developmentally appropriate activities and simple language.
 - Apply age-range and developmental difficulty validation universally across all worksheet activity types, not only counting or mathematics.
+- Every interior page contains one activity type only, with multiple questions/exercises that practise that same skill. Aim for 3–4 questions where suitable, adapting to the age, task and available space.
 - Never confuse Beginner with trivial or below-age work. The task must meaningfully practise the selected learning objective while remaining achievable for the intended age.
 - For broad age ranges, balance the core task with optional support and extension instead of making every page artificially easy.
 - Keep the final package organised under the six stage headings above.

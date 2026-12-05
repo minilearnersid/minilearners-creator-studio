@@ -144,3 +144,18 @@
 .ml-help-close{position:absolute;right:16px;top:16px;width:34px;height:34px;border:1px solid #e8eade;border-radius:9px;background:#f7f8f3;color:#68765e;display:grid;place-items:center;cursor:pointer}
 .ml-help-done{margin-top:8px}
 @media(max-width:600px){.ml-help-modal{padding:22px 18px}.ml-help-modal h2{font-size:21px}.ml-help-modal p,.ml-help-modal li{font-size:13px}}
+
+
+/* Dashboard: keep the Worksheet Studio illustration flush with the card's top edge, matching Storybook Studio. */
+.studio-card.worksheet-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.studio-card.worksheet-card > .card-illustration {
+  display: grid;
+  flex: 0 0 148px;
+  width: 100%;
+  height: 148px;
+  margin: 0;
+}

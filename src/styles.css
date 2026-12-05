@@ -159,3 +159,22 @@
   height: 148px;
   margin: 0;
 }
+
+
+/* Help & Support feedback form */
+.ml-feedback-form{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+.ml-feedback-form>label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#56634f}
+.ml-feedback-form input,.ml-feedback-form select,.ml-feedback-form textarea{width:100%;box-sizing:border-box;border:1px solid #e5e6dc;border-radius:9px;background:#fffefa;padding:11px 12px;color:#3f493b;font:500 13px 'DM Sans',sans-serif;outline:none}
+.ml-feedback-form input:focus,.ml-feedback-form select:focus,.ml-feedback-form textarea:focus{border-color:#8b9b79;box-shadow:0 0 0 3px rgba(139,155,121,.14)}
+.ml-feedback-form textarea{resize:vertical;min-height:110px}
+.ml-feedback-form>small{font-size:10px;line-height:1.5;color:#8c9385}
+.ml-feedback-honeypot{position:absolute!important;left:-5000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.ml-feedback-social{border-top:1px solid #ecece4;padding-top:14px;margin-top:18px}
+.ml-feedback-social>strong{font-size:13px;color:#56634f}
+.ml-feedback-social p{font-size:11px;color:#858c7d;margin:5px 0 10px}
+.ml-feedback-social>div{display:flex;flex-wrap:wrap;gap:10px}
+.ml-feedback-social a{font-size:11px;font-weight:700;color:#718466;text-decoration:underline;text-underline-offset:3px}
+.ml-feedback-success{padding:12px 14px;border-radius:10px;background:#edf3e8;border:1px solid #dce7d3;margin:12px 0}
+.ml-feedback-success strong{font-size:13px;color:#4f6848}
+.ml-feedback-success p{font-size:11px;color:#65745e;margin:5px 0 0}
+@media(max-width:600px){.ml-feedback-social>div{flex-direction:column;gap:8px}}

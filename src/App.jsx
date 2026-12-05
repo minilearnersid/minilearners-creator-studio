@@ -908,6 +908,17 @@ function App() {
   const [projects] = useState(initialProjects);
   const [settingsSection, setSettingsSection] = useState('account');
   const [helpTopic, setHelpTopic] = useState('');
+  const [feedbackSubmitted] = useState(() => {
+    try { return new URLSearchParams(window.location.search).get('feedback') === 'success'; }
+    catch { return false; }
+  });
+  useEffect(() => {
+    if (feedbackSubmitted) {
+      setPage('settings');
+      setSettingsSection('help');
+      setHelpTopic('contact');
+    }
+  }, [feedbackSubmitted]);
   const [preferences, setPreferences] = useState(() => {
     let savedLanguage = 'English';
     try { savedLanguage = localStorage.getItem('ml-app-language') || 'English'; } catch {}
@@ -1292,7 +1303,32 @@ function App() {
         worksheet:<><p>Worksheet Studio helps you plan a complete, age-appropriate printable learning package.</p><ol><li>Choose the target age, subject, topic and activity format.</li><li>Set a meaningful learning objective, difficulty, page count and visual direction.</li><li>Use Quick Create and copy the prepared prompt into your AI tool.</li><li>Paste the complete response into Organise &amp; Review to inspect the six stages and copy page prompts.</li><li>Review the activity instructions, answer key and page content before using the worksheets.</li></ol></>,
         ai:<><p>MiniLearners prepares prompts. It does not generate the story or worksheet itself, and it does not connect to your AI account.</p><ol><li>Copy the complete prompt from your chosen studio.</li><li>Open ChatGPT, Gemini, Claude or another AI tool separately.</li><li>Paste the prompt and ask the AI tool to create the requested package.</li><li>Copy the response and paste it back into MiniLearners for organising and review.</li></ol><p>Your external AI provider may have its own account requirements, privacy terms and usage charges.</p></>,
         projects:<><p>Projects and prompt management are part of the planned customer workspace. Some of these features are not active in this preview yet.</p><ol><li>Use Organise &amp; Review to inspect the response you paste into Worksheet Studio.</li><li>Copy individual stages or page prompts when you need them.</li><li>Keep your own copy of important prompts and AI responses while project saving and the Prompt Library are not yet connected.</li><li>When account-linked projects become available, this area will explain how to save, reopen, organise and reuse your work.</li></ol></>,
-        contact:<><p>Contact and feedback submission is not connected inside this preview yet. No support email or live contact form has been configured.</p><p>For now, share bugs, questions or suggestions through the channel where you received this preview. Please include what you were trying to do and what happened.</p></>
+        contact:<>
+          {feedbackSubmitted && <div className="ml-feedback-success" role="status"><strong>{preferences.appLanguage === 'Bahasa Indonesia' ? 'Terima kasih! Masukan Anda sudah terkirim.' : 'Thank you! Your feedback has been submitted.'}</strong><p>{preferences.appLanguage === 'Bahasa Indonesia' ? 'Kami menghargai waktu Anda untuk membantu MiniLearners menjadi lebih baik.' : 'We appreciate you taking the time to help us improve MiniLearners.'}</p></div>}
+          <p>{preferences.appLanguage === 'Bahasa Indonesia' ? 'Punya pertanyaan, menemukan masalah, atau ingin berbagi ide? Kirim pesan melalui formulir ini.' : 'Have a question, spotted a problem, or have an idea to share? Send us a message using this form.'}</p>
+          <form className="ml-feedback-form" name="minilearners-feedback" method="POST" action="/?feedback=success" data-netlify="true" data-netlify-honeypot="bot-field">
+            <input type="hidden" name="form-name" value="minilearners-feedback"/>
+            <p className="ml-feedback-honeypot"><label>Do not fill this out: <input name="bot-field"/></label></p>
+            <label>{preferences.appLanguage === 'Bahasa Indonesia' ? 'Nama (opsional)' : 'Name (optional)'}<input name="name" type="text" autoComplete="name" placeholder={preferences.appLanguage === 'Bahasa Indonesia' ? 'Nama Anda' : 'Your name'}/></label>
+            <label>{preferences.appLanguage === 'Bahasa Indonesia' ? 'Email untuk dihubungi (opsional)' : 'Email address (optional)'}<input name="email" type="email" autoComplete="email" placeholder={preferences.appLanguage === 'Bahasa Indonesia' ? 'nama@email.com' : 'you@example.com'}/></label>
+            <label>{preferences.appLanguage === 'Bahasa Indonesia' ? 'Jenis pesan' : 'Feedback type'}<select name="feedback-type" required defaultValue="">
+              <option value="" disabled>{preferences.appLanguage === 'Bahasa Indonesia' ? 'Pilih jenis pesan' : 'Choose a feedback type'}</option>
+              <option value="Bug report">{preferences.appLanguage === 'Bahasa Indonesia' ? 'Laporan masalah' : 'Bug report'}</option>
+              <option value="Suggestion">{preferences.appLanguage === 'Bahasa Indonesia' ? 'Saran' : 'Suggestion'}</option>
+              <option value="Question">{preferences.appLanguage === 'Bahasa Indonesia' ? 'Pertanyaan' : 'Question'}</option>
+              <option value="General feedback">{preferences.appLanguage === 'Bahasa Indonesia' ? 'Masukan umum' : 'General feedback'}</option>
+            </select></label>
+            <label>{preferences.appLanguage === 'Bahasa Indonesia' ? 'Subjek' : 'Subject'}<input name="subject" type="text" required placeholder={preferences.appLanguage === 'Bahasa Indonesia' ? 'Ringkasan singkat pesan Anda' : 'A short summary of your message'}/></label>
+            <label>{preferences.appLanguage === 'Bahasa Indonesia' ? 'Pesan' : 'Message'}<textarea name="message" rows="5" required placeholder={preferences.appLanguage === 'Bahasa Indonesia' ? 'Ceritakan pertanyaan, masalah, atau ide Anda...' : 'Tell us about your question, issue or idea...'}/></label>
+            <button className="primary-btn" type="submit">{preferences.appLanguage === 'Bahasa Indonesia' ? 'Kirim masukan' : 'Send feedback'} <ArrowRight size={15}/></button>
+            <small>{preferences.appLanguage === 'Bahasa Indonesia' ? 'Pesan akan dikirim ke tim MiniLearners. Email opsional hanya digunakan jika kami perlu membalas.' : 'Your message will be sent to MiniLearners. Your optional email is only used if we need to reply.'}</small>
+          </form>
+          <div className="ml-feedback-social">
+            <strong>{preferences.appLanguage === 'Bahasa Indonesia' ? 'Lebih suka mengirim DM?' : 'Prefer to send a direct message?'}</strong>
+            <p>{preferences.appLanguage === 'Bahasa Indonesia' ? 'Hubungi kami melalui Instagram atau Threads.' : 'Reach us through Instagram or Threads.'}</p>
+            <div><a href="https://www.instagram.com/minilearners.id/" target="_blank" rel="noreferrer">Instagram · @minilearners.id</a><a href="https://www.threads.net/@minilearners.id" target="_blank" rel="noreferrer">Threads · @minilearners.id</a></div>
+          </div>
+        </>
       }[helpTopic]}<button className="primary-btn ml-help-done" onClick={() => setHelpTopic('')}>Got it</button></section></div>}
     </div>;
   };

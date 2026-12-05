@@ -339,6 +339,9 @@ const UI_TRANSLATIONS = {
   "Access across your devices": "Akses di semua perangkat Anda",
   "One-time purchase. No subscription.": "Pembelian satu kali. Tanpa langganan.",
   "Indonesia and Malaysia customers will use Lynk.id. Other international customers will use Gumroad. Prices will be shown on the relevant storefront, not inside the app.": "Pelanggan Indonesia dan Malaysia akan menggunakan Lynk.id. Pelanggan internasional lainnya akan menggunakan Gumroad. Harga ditampilkan di toko terkait, bukan di dalam aplikasi.",
+  "Choose your storefront": "Pilih toko pembelian Anda",
+  "Lynk.id · Indonesia & Malaysia": "Lynk.id · Indonesia & Malaysia",
+  "Gumroad · International": "Gumroad · Internasional",
   "Purchase history": "Riwayat pembelian",
   "Available after sign-in": "Tersedia setelah masuk",
   "Activation code": "Kode aktivasi",
@@ -1275,6 +1278,11 @@ function App() {
             <div className="settings-plan-card"><div><span className="eyebrow">CURRENT ACCESS</span><h3>Guest Preview</h3><p>Explore the creative workspace. Account registration and trial activation will be available in a later release.</p></div><span className="settings-plan-icon"><Sprout size={26}/></span></div>
             <div className="settings-subheading">Full Access includes</div><div className="settings-benefit-list"><span>✓ Storybook Studio</span><span>✓ Worksheet Studio</span><span>✓ Unlimited prompt packages</span><span>✓ Projects and saved prompts</span><span>✓ Access across your devices</span></div>
             <div className="settings-info-box"><strong>One-time purchase. No subscription.</strong><p>Indonesia and Malaysia customers will use Lynk.id. Other international customers will use Gumroad. Prices will be shown on the relevant storefront, not inside the app.</p></div>
+            <div className="settings-storefronts">
+              <div className="settings-storefront-heading">Choose your storefront</div>
+              <a className="settings-storefront-link lynk" href="https://lynkid.me/minilearnersid/80o88przgk45" target="_blank" rel="noopener noreferrer">Lynk.id · Indonesia &amp; Malaysia <ArrowRight size={15}/></a>
+              <a className="settings-storefront-link gumroad" href="https://minilearners.gumroad.com/l/mcs-fullaccess" target="_blank" rel="noopener noreferrer">Gumroad · International <ArrowRight size={15}/></a>
+            </div>
             <div className="settings-detail-row"><span>Purchase history</span><strong>Available after sign-in</strong></div><div className="settings-detail-row"><span>Activation code</span><strong>Not yet activated</strong></div>
           </div>}
           {settingsSection === 'privacy' && <div className="settings-section-body">

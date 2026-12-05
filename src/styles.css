@@ -178,3 +178,14 @@
 .ml-feedback-success strong{font-size:13px;color:#4f6848}
 .ml-feedback-success p{font-size:11px;color:#65745e;margin:5px 0 0}
 @media(max-width:600px){.ml-feedback-social>div{flex-direction:column;gap:8px}}
+
+
+/* Full Access storefront links */
+.settings-storefronts{display:flex;flex-direction:column;gap:9px;margin-top:17px}
+.settings-storefront-heading{font-family:Nunito,sans-serif;font-size:12px;font-weight:800;color:#596650;margin-bottom:2px}
+.settings-storefront-link{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:12px 14px;border:1px solid #e3e8dc;border-radius:9px;text-decoration:none;font-size:11px;font-weight:700;transition:background .15s,border-color .15s,transform .15s}
+.settings-storefront-link.lynk{background:#eef2e8;color:#5d7352}
+.settings-storefront-link.gumroad{background:#fffefa;color:#65715d}
+.settings-storefront-link:hover{border-color:#b8c5ad;transform:translateY(-1px)}
+.settings-storefront-link svg{flex:0 0 auto}
+@media(max-width:600px){.settings-storefront-link{font-size:12px;padding:13px}}

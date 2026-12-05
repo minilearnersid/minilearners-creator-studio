@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import StorybookWorkflow from '../StorybookWorkflow.jsx';
 import WorksheetPackageReview from './WorksheetPackageReview.jsx';
 import {
@@ -200,6 +200,305 @@ GLOBAL QUALITY RULES
 - When a separate cover is requested, keep its artwork simple and selective: 3–5 representative theme elements maximum, never every interior character or quantity. Make the complete cover, including title, subtitle and age label, one integrated design.`;
 }
 
+const UI_TRANSLATIONS = {
+  "WORKSPACE": "RUANG KERJA",
+  "CREATE": "BUAT",
+  "Dashboard": "Dasbor",
+  "Storybook Studio": "Studio Buku Cerita",
+  "Worksheet Studio": "Studio Lembar Kerja",
+  "My Projects": "Proyek Saya",
+  "Settings": "Pengaturan",
+  "A little inspiration": "Sedikit inspirasi",
+  "Small ideas can grow into wonderful learning adventures.": "Ide kecil dapat tumbuh menjadi petualangan belajar yang luar biasa.",
+  "Guest Creator": "Kreator Tamu",
+  "Exploring the studio": "Menjelajahi studio",
+  "Guest workspace": "Ruang kerja tamu",
+  "YOUR CREATIVE SPACE": "RUANG KREATIF ANDA",
+  "Big ideas start": "Ide besar dimulai",
+  "with little learners.": "bersama si kecil.",
+  "Turn your imagination into meaningful stories and playful learning activities.": "Ubah imajinasi Anda menjadi cerita bermakna dan aktivitas belajar yang menyenangkan.",
+  "Start creating": "Mulai berkarya",
+  "CHOOSE YOUR CREATIVE TOOL": "PILIH ALAT KREATIF",
+  "What shall we make today?": "Apa yang ingin kita buat hari ini?",
+  "IMAGINE & TELL": "BERIMAJINASI & BERCERITA",
+  "PLAY & DISCOVER": "BERMAIN & MENJELAJAH",
+  "Build magical stories, memorable characters and illustration prompts.": "Buat cerita ajaib, karakter berkesan, dan prompt ilustrasi.",
+  "Design engaging worksheets, printable activities and learning packs.": "Rancang lembar kerja menarik, aktivitas siap cetak, dan paket belajar.",
+  "Open Storybook Studio": "Buka Studio Buku Cerita",
+  "Open Worksheet Studio": "Buka Studio Lembar Kerja",
+  "YOUR WORKSPACE": "RUANG KERJA ANDA",
+  "Recent projects": "Proyek terbaru",
+  "View all": "Lihat semua",
+  "Open": "Buka",
+  "A CREATOR’S NOTE": "CATATAN KREATOR",
+  "A CREATOR'S NOTE": "CATATAN KREATOR",
+  "Make room for wonder.": "Beri ruang untuk rasa ingin tahu.",
+  "The best learning resources start with one thoughtful question: what would make a child curious?": "Sumber belajar terbaik dimulai dari satu pertanyaan: apa yang dapat membangkitkan rasa ingin tahu anak?",
+  "CREATE SOMETHING WONDERFUL": "BUAT SESUATU YANG ISTIMEWA",
+  "Turn a little idea into a story worth remembering.": "Ubah ide kecil menjadi cerita yang berkesan.",
+  "Make playful, purposeful activities that help little minds grow.": "Buat aktivitas menyenangkan dan bermakna untuk membantu anak berkembang.",
+  "Prompt Builder": "Pembuat Prompt",
+  "START HERE": "MULAI DI SINI",
+  "AI Creator": "Kreator AI",
+  "COMING NEXT": "SEGERA HADIR",
+  "IN DEVELOPMENT": "DALAM PENGEMBANGAN",
+  "Your creative assistant is on its way.": "Asisten kreatif Anda sedang disiapkan.",
+  "AI Creator will generate storybooks and worksheets directly inside your workspace. We're building the prompt foundation first so the results are structured, consistent and useful.": "Kreator AI nantinya akan membuat buku cerita dan lembar kerja langsung di ruang kerja Anda. Saat ini kami sedang membangun fondasi prompt agar hasilnya terstruktur, konsisten, dan bermanfaat.",
+  "Explore Prompt Builder": "Jelajahi Pembuat Prompt",
+  "Let's set the scene": "Mari susun ide Anda",
+  "Tell us a little about what you want to create.": "Ceritakan sedikit tentang karya yang ingin Anda buat.",
+  "Generate prompt": "Buat prompt",
+  "Quick Create": "Buat Cepat",
+  "You can refine the prompt before using it.": "Anda dapat menyempurnakan prompt sebelum menggunakannya.",
+  "YOUR PROMPT": "PROMPT ANDA",
+  "READY WHEN YOU ARE": "SIAP SAAT ANDA SIAP",
+  "Your prompt is ready": "Prompt Anda siap",
+  "Copy this structured brief and paste it into your preferred AI tool.": "Salin brief terstruktur ini dan tempelkan ke alat AI pilihan Anda.",
+  "Your six-stage worksheet production prompt is ready. Copy it into your preferred AI tool to generate the complete package.": "Prompt produksi lembar kerja enam tahap Anda siap. Salin ke alat AI pilihan Anda untuk membuat paket lengkap.",
+  "Copy full prompt": "Salin seluruh prompt",
+  "Copied!": "Tersalin!",
+  "Your prompt will appear here": "Prompt Anda akan muncul di sini",
+  "Complete the brief, then select": "Lengkapi brief, lalu pilih",
+  "We'll prepare a structured production prompt for you.": "Kami akan menyiapkan prompt produksi terstruktur untuk Anda.",
+  "Thoughtfully structured for better results": "Disusun dengan cermat untuk hasil lebih baik",
+  "MAKE IT YOURS": "SESUAIKAN DENGAN ANDA",
+  "Shape your creative workspace. Your choices should make creating feel easier.": "Atur ruang kerja kreatif Anda agar proses berkarya terasa lebih mudah.",
+  "GUEST WORKSPACE": "RUANG KERJA TAMU",
+  "WORKSPACE PREFERENCES": "PREFERENSI RUANG KERJA",
+  "Account Settings": "Pengaturan Akun",
+  "Your profile and sign-in details": "Profil dan detail masuk akun",
+  "Language & Region": "Bahasa & Wilayah",
+  "Language, timezone and formats": "Bahasa, zona waktu, dan format",
+  "Appearance": "Tampilan",
+  "Make your workspace comfortable": "Buat ruang kerja lebih nyaman",
+  "Creation Preferences": "Preferensi Pembuatan",
+  "Your default project settings": "Pengaturan awal proyek",
+  "AI Provider": "Penyedia AI",
+  "Choose the AI tool you usually use": "Pilih alat AI yang biasa Anda gunakan",
+  "Plan & Purchases": "Paket & Pembelian",
+  "Access and activation details": "Detail akses dan aktivasi",
+  "Privacy & Security": "Privasi & Keamanan",
+  "Your data and account protection": "Data dan perlindungan akun Anda",
+  "Help & Support": "Bantuan & Dukungan",
+  "Guides and getting help": "Panduan dan bantuan",
+  "Guest access · No account connected": "Akses tamu · Belum ada akun terhubung",
+  "Your creative space is ready to explore.": "Ruang kreatif Anda siap dijelajahi.",
+  "Create an account when registration becomes available to save projects, sync preferences across devices and manage purchases.": "Buat akun saat pendaftaran tersedia untuk menyimpan proyek, menyinkronkan preferensi antarperangkat, dan mengelola pembelian.",
+  "Profile details": "Detail profil",
+  "Available after registration": "Tersedia setelah pendaftaran",
+  "Email and password": "Email dan kata sandi",
+  "Not connected": "Belum terhubung",
+  "Account deletion": "Penghapusan akun",
+  "No account to delete": "Tidak ada akun untuk dihapus",
+  "Choose the language used across the MiniLearners interface. This is separate from the language of an individual storybook or worksheet.": "Pilih bahasa untuk seluruh antarmuka MiniLearners. Pengaturan ini terpisah dari bahasa setiap buku cerita atau lembar kerja.",
+  "App language": "Bahasa aplikasi",
+  "Country / region": "Negara / wilayah",
+  "Timezone": "Zona waktu",
+  "Date format": "Format tanggal",
+  "Number format": "Format angka",
+  "Good to know": "Perlu diketahui",
+  "Changing the app language will not translate existing projects. You can choose a different creation language for each project.": "Mengubah bahasa aplikasi tidak akan menerjemahkan proyek yang sudah ada. Anda dapat memilih bahasa pembuatan yang berbeda untuk setiap proyek.",
+  "A calm workspace should feel comfortable on your screen, day or night.": "Ruang kerja yang tenang sebaiknya tetap nyaman dilihat, siang maupun malam.",
+  "Colour theme": "Tema warna",
+  "Light": "Terang",
+  "Dark": "Gelap",
+  "System": "Sistem",
+  "Theme selection is a preview control for now; app-wide theme switching will be connected with preference persistence.": "Pilihan tema saat ini hanya berupa pratinjau. Penggantian tema seluruh aplikasi akan dihubungkan dengan penyimpanan preferensi.",
+  "Workspace density": "Kepadatan ruang kerja",
+  "Comfortable": "Nyaman",
+  "Compact": "Ringkas",
+  "Desktop sidebar": "Panel samping desktop",
+  "Expanded": "Diperluas",
+  "Collapsed": "Diciutkan",
+  "Reduce motion": "Kurangi animasi",
+  "Use fewer animations and movement effects.": "Kurangi animasi dan efek gerakan.",
+  "MiniLearners identity stays familiar": "Identitas MiniLearners tetap konsisten",
+  "Light and dark themes will retain the warm, thoughtful MiniLearners visual identity.": "Tema terang dan gelap akan tetap mempertahankan identitas visual MiniLearners yang hangat dan bersahaja.",
+  "Set starting points for new projects. You can always change these inside an individual studio.": "Atur preferensi awal untuk proyek baru. Anda selalu dapat mengubahnya di masing-masing studio.",
+  "Studio defaults": "Pengaturan awal studio",
+  "Storybook page size": "Ukuran halaman buku cerita",
+  "Worksheet page size": "Ukuran halaman lembar kerja",
+  "Default orientation": "Orientasi awal",
+  "Visual direction": "Arahan visual",
+  "Illustration style": "Gaya ilustrasi",
+  "Colour palette": "Palet warna",
+  "Default creation language": "Bahasa pembuatan awal",
+  "Automatic means thoughtful, not one-size-fits-all.": "Otomatis berarti disesuaikan, bukan satu pilihan untuk semua.",
+  "When selected, the visual style and palette should complement the project theme and target age. Project-specific choices always take priority.": "Jika dipilih, gaya visual dan palet akan disesuaikan dengan tema dan usia target proyek. Pengaturan khusus proyek selalu diutamakan.",
+  "Tell us which AI tool you usually work with so we can tailor guidance and instructions.": "Beri tahu alat AI yang biasa Anda gunakan agar panduan dan instruksi dapat disesuaikan.",
+  "Selected": "Dipilih",
+  "Choose provider": "Pilih penyedia",
+  "Your AI account stays yours.": "Akun AI tetap milik Anda.",
+  "MiniLearners prepares prompts. It does not connect to your AI account, collect API keys or passwords, or charge AI usage fees.": "MiniLearners menyiapkan prompt. Aplikasi ini tidak terhubung ke akun AI Anda, tidak mengumpulkan API key atau kata sandi, dan tidak mengenakan biaya penggunaan AI.",
+  "CURRENT ACCESS": "AKSES SAAT INI",
+  "Guest Preview": "Pratinjau Tamu",
+  "Explore the creative workspace. Account registration and trial activation will be available in a later release.": "Jelajahi ruang kerja kreatif. Pendaftaran akun dan aktivasi uji coba akan tersedia pada rilis berikutnya.",
+  "Full Access includes": "Akses Penuh mencakup",
+  "Unlimited prompt packages": "Paket prompt tanpa batas",
+  "Projects and saved prompts": "Proyek dan prompt tersimpan",
+  "Access across your devices": "Akses di semua perangkat Anda",
+  "One-time purchase. No subscription.": "Pembelian satu kali. Tanpa langganan.",
+  "Indonesia and Malaysia customers will use Lynk.id. Other international customers will use Gumroad. Prices will be shown on the relevant storefront, not inside the app.": "Pelanggan Indonesia dan Malaysia akan menggunakan Lynk.id. Pelanggan internasional lainnya akan menggunakan Gumroad. Harga ditampilkan di toko terkait, bukan di dalam aplikasi.",
+  "Purchase history": "Riwayat pembelian",
+  "Available after sign-in": "Tersedia setelah masuk",
+  "Activation code": "Kode aktivasi",
+  "Not yet activated": "Belum diaktifkan",
+  "Your creative work and account details deserve careful handling.": "Karya kreatif dan detail akun Anda perlu dijaga dengan baik.",
+  "Sign-in security": "Keamanan masuk",
+  "Password recovery and verified email will be available with accounts.": "Pemulihan kata sandi dan verifikasi email akan tersedia bersama fitur akun.",
+  "Active sessions": "Sesi aktif",
+  "Device and session management requires a registered account.": "Pengelolaan perangkat dan sesi memerlukan akun terdaftar.",
+  "Your data": "Data Anda",
+  "Data export and account deletion controls will be available in your account.": "Kontrol ekspor data dan penghapusan akun akan tersedia di akun Anda.",
+  "Project recovery": "Pemulihan proyek",
+  "Recoverable project backups are planned for a 30-day retention period.": "Cadangan proyek yang dapat dipulihkan direncanakan disimpan selama 30 hari.",
+  "Privacy by design": "Privasi sejak perancangan",
+  "MiniLearners does not ask for external AI passwords or API keys. Account and data controls will be enabled as the secure account system is implemented.": "MiniLearners tidak meminta kata sandi atau API key AI eksternal. Kontrol akun dan data akan diaktifkan saat sistem akun yang aman diterapkan.",
+  "A little guidance when you need it. Start with the basics, then get back to creating.": "Panduan singkat saat Anda membutuhkannya. Mulai dari dasar, lalu lanjutkan berkarya.",
+  "Getting started": "Memulai",
+  "Find your way around MiniLearners Creator Studio": "Mengenal MiniLearners Creator Studio",
+  "Creating a storybook": "Membuat buku cerita",
+  "Build a brief and prepare your complete storybook prompt": "Susun brief dan siapkan prompt buku cerita lengkap",
+  "Creating worksheets": "Membuat lembar kerja",
+  "Plan age-appropriate learning activities and pages": "Rencanakan aktivitas dan halaman belajar sesuai usia",
+  "Using your own AI tool": "Menggunakan alat AI sendiri",
+  "Copy prompts into ChatGPT, Gemini, Claude or another tool": "Salin prompt ke ChatGPT, Gemini, Claude, atau alat lainnya",
+  "Contact and feedback": "Kontak dan masukan",
+  "Support options will be available with the public beta": "Pilihan dukungan akan tersedia saat beta publik",
+  "Need a hand?": "Butuh bantuan?",
+  "Help content is being prepared. These links are currently guides planned for the customer launch, not live support actions.": "Konten bantuan sedang disiapkan. Panduan ini sedang dipersiapkan untuk peluncuran pelanggan dan belum menjadi layanan dukungan langsung.",
+  "Selections update this page preview": "Pilihan memperbarui pratinjau halaman ini",
+  "Settings are not yet saved after refresh or synced to an account.": "Pengaturan belum tersimpan setelah halaman dimuat ulang atau tersinkron ke akun.",
+  "Your creative ideas, all in one place.": "Semua ide kreatif Anda di satu tempat.",
+  "Your saved projects will live here.": "Proyek tersimpan Anda akan muncul di sini.",
+  "Project saving and account sync are part of the next development stage. For now, you can create and copy prompts in either studio.": "Penyimpanan proyek dan sinkronisasi akun termasuk tahap pengembangan berikutnya. Untuk saat ini, Anda dapat membuat dan menyalin prompt di kedua studio.",
+  "Create your first project": "Buat proyek pertama Anda",
+  "Made for little learners, and the big imaginations behind them.": "Dibuat untuk anak-anak dan imajinasi besar di baliknya.",
+  "Story foundation": "Dasar cerita",
+  "The idea, world, characters and heart of the story": "Ide, dunia, karakter, dan inti cerita",
+  "Story structure": "Struktur cerita",
+  "Choose the storytelling approach and reading experience": "Pilih pendekatan bercerita dan pengalaman membaca",
+  "Character development": "Pengembangan karakter",
+  "Lock the visual identity and personality of each character": "Tetapkan identitas visual dan kepribadian setiap karakter",
+  "Book and print specifications": "Spesifikasi buku dan cetak",
+  "Illustration art direction": "Arahan seni ilustrasi",
+  "Worksheet foundation": "Dasar lembar kerja",
+  "Learning design": "Desain pembelajaran",
+  "Page design": "Desain halaman",
+  "AI-generated worksheet response": "Respons lembar kerja dari AI",
+  "Organise & review package": "Susun & tinjau paket",
+  "Your six production stages": "Enam tahap produksi Anda",
+  "Copy this stage": "Salin tahap ini",
+  "Copy prompt": "Salin prompt",
+  "Expand to review this stage": "Buka untuk meninjau tahap ini",
+  "Complete Page Generation Library": "Pustaka Prompt Pembuatan Halaman Lengkap",
+  "PACKAGE REVIEW": "TINJAUAN PAKET",
+  "WORKSHEET PACKAGE": "PAKET LEMBAR KERJA",
+  "Story Concept & Titles": "Konsep & Judul Cerita",
+  "Story Architecture & Character Bible": "Arsitektur Cerita & Panduan Karakter",
+  "Complete Manuscript": "Naskah Lengkap",
+  "Page-by-Page Storyboard": "Storyboard per Halaman",
+  "Cover & Illustration Prompts": "Prompt Sampul & Ilustrasi",
+  "Final Quality Control": "Pemeriksaan Kualitas Akhir",
+  "Worksheet Concept": "Konsep Lembar Kerja",
+  "Learning Architecture": "Arsitektur Pembelajaran",
+  "Complete Worksheet Content": "Konten Lembar Kerja Lengkap",
+  "Page-by-Page Layout & Design": "Tata Letak & Desain per Halaman",
+  "Answer Key & Teacher Notes": "Kunci Jawaban & Catatan Guru"
+};
+let REVERSE_UI_TRANSLATIONS = Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([en, id]) => [id, en]));
+Object.assign(UI_TRANSLATIONS, {
+  "01 · Project brief & book settings": "01 · Brief proyek & pengaturan buku",
+  "Build your complete storybook package from one project brief.": "Buat paket buku cerita lengkap dari satu brief proyek.",
+  "Enter your story idea, characters, print specifications and illustration direction.": "Masukkan ide cerita, karakter, spesifikasi cetak, dan arahan ilustrasi Anda.",
+  "The cover is separate. Bleed and safe margins must be applied during final page layout/export, not just mentioned in image prompts.": "Sampul dihitung terpisah. Bleed dan margin aman harus diterapkan saat tata letak/ekspor akhir, bukan hanya disebutkan dalam prompt gambar.",
+  "Copy each prompt separately when you’re ready to create the artwork.": "Salin setiap prompt secara terpisah saat Anda siap membuat ilustrasi.",
+  "Copy each prompt separately when you're ready to create the artwork.": "Salin setiap prompt secara terpisah saat Anda siap membuat ilustrasi.",
+  "Back to response": "Kembali ke respons",
+  "I couldn't identify separate Cover / Page headings automatically. The full Stage 5 text is still available above to copy. Use headings such as “Cover” and “Page 1: ...” for individual prompt cards.": "Saya belum dapat mengenali judul Sampul / Halaman secara otomatis. Teks lengkap Tahap 5 tetap tersedia di atas untuk disalin. Gunakan judul seperti “Cover” dan “Page 1: ...” untuk kartu prompt terpisah.",
+  "We couldn't reliably identify all six stage headings.": "Kami belum dapat mengenali keenam judul tahap dengan yakin.",
+  "Please check that the pasted response includes headings “STAGE 1” through “STAGE 6”. Your original response is safe in the text box above.": "Pastikan respons yang ditempelkan mencakup judul “STAGE 1” hingga “STAGE 6”. Respons asli Anda tetap aman di kotak teks di atas.",
+  "Paste the complete ChatGPT response here": "Tempelkan seluruh respons ChatGPT di sini",
+  "Your response is saved in this browser. Organising it does not change the original pasted text.": "Respons Anda tersimpan di browser ini. Menyusunnya tidak mengubah teks asli yang ditempelkan.",
+  "Choose a worksheet prompt": "Pilih prompt lembar kerja",
+  "Browse ready-made prompts": "Jelajahi prompt siap pakai",
+  "Select a template to pre-fill your brief": "Pilih templat untuk mengisi brief secara otomatis",
+  "Choose the storytelling approach and reading experience": "Pilih pendekatan bercerita dan pengalaman membaca",
+  "Choose a visual style and keep the artwork cohesive": "Pilih gaya visual dan jaga konsistensi karya",
+  "Set page layout, print margins and numbering": "Atur tata letak halaman, margin cetak, dan penomoran",
+  "Choose a complete, consistent book-production package": "Pilih paket produksi buku yang lengkap dan konsisten",
+  "Your AI account stays yours.": "Akun AI tetap milik Anda.",
+  "Create a clear and age-appropriate learning objective": "Buat tujuan pembelajaran yang jelas dan sesuai usia",
+  "Include a separate cover page": "Sertakan halaman sampul terpisah",
+  "The cover is additional to your selected number of interior worksheet pages.": "Halaman sampul ditambahkan di luar jumlah halaman isi lembar kerja yang Anda pilih.",
+  "Worksheet language": "Bahasa lembar kerja",
+  "Visual theme or art direction": "Tema visual atau arahan seni",
+  "Describe your custom theme": "Jelaskan tema khusus",
+  "Enter worksheet language": "Masukkan bahasa lembar kerja",
+  "Create an account when registration becomes available to save projects, sync preferences across devices and manage purchases.": "Buat akun saat pendaftaran tersedia untuk menyimpan proyek, menyinkronkan preferensi antarperangkat, dan mengelola pembelian."
+});
+Object.assign(UI_TRANSLATIONS, {
+  "MINILEARNERS GUIDE": "PANDUAN MINILEARNERS",
+  "Choose Storybook Studio to plan a children's story, or Worksheet Studio to plan learning activities. Complete the brief, then select Quick Create to prepare a structured prompt package.": "Pilih Studio Buku Cerita untuk merencanakan cerita anak, atau Studio Lembar Kerja untuk merencanakan aktivitas belajar. Lengkapi brief, lalu pilih Buat Cepat untuk menyiapkan paket prompt terstruktur.",
+  "Choose the studio that matches your project.": "Pilih studio yang sesuai dengan proyek Anda.",
+  "Fill in the key details. Optional fields can be left blank.": "Isi detail utama. Kolom opsional boleh dikosongkan.",
+  "Prepare the prompt, then copy it into your preferred AI tool.": "Siapkan prompt, lalu salin ke alat AI pilihan Anda.",
+  "Bring the response back into the studio to organise and review it.": "Bawa kembali respons ke studio untuk disusun dan ditinjau.",
+  "Storybook Studio uses Quick Create to prepare the complete six-stage storybook production package.": "Studio Buku Cerita menggunakan Buat Cepat untuk menyiapkan paket produksi buku cerita lengkap dalam enam tahap.",
+  "Enter the story idea, target age, characters and setting.": "Masukkan ide cerita, usia target, karakter, dan latar cerita.",
+  "Set the story structure, character details and print specifications.": "Atur struktur cerita, detail karakter, dan spesifikasi cetak.",
+  "Choose the illustration direction and review the brief.": "Pilih arahan ilustrasi dan tinjau brief.",
+  "Select Prepare complete prompt, copy it into your AI tool, then paste the full response back to organise and review the stages.": "Pilih Siapkan prompt lengkap, salin ke alat AI Anda, lalu tempelkan seluruh respons kembali untuk menyusun dan meninjau tahap-tahapnya.",
+  "Worksheet Studio helps you plan a complete, age-appropriate printable learning package.": "Studio Lembar Kerja membantu Anda merencanakan paket belajar siap cetak yang lengkap dan sesuai usia.",
+  "Choose the age range, subject, topic and activity format.": "Pilih rentang usia, mata pelajaran, topik, dan format aktivitas.",
+  "Set the learning objective, difficulty, page count and visual direction.": "Atur tujuan pembelajaran, tingkat kesulitan, jumlah halaman, dan arahan visual.",
+  "Select Quick Create and copy the prepared prompt into your AI tool.": "Pilih Buat Cepat dan salin prompt yang disiapkan ke alat AI Anda.",
+  "Paste the complete six-stage response into Organise & Review to inspect the stages and copy page prompts.": "Tempelkan respons lengkap enam tahap ke Susun & Tinjau untuk memeriksa setiap tahap dan menyalin prompt halaman.",
+  "MiniLearners prepares prompts. It does not generate the story or worksheet itself, and it does not connect to your AI account.": "MiniLearners menyiapkan prompt. Aplikasi ini tidak membuat cerita atau lembar kerja secara langsung dan tidak terhubung ke akun AI Anda.",
+  "Copy the complete prompt from your chosen studio.": "Salin prompt lengkap dari studio pilihan Anda.",
+  "Open ChatGPT, Gemini, Claude or another AI tool separately.": "Buka ChatGPT, Gemini, Claude, atau alat AI lain secara terpisah.",
+  "Paste the prompt and ask the AI tool to complete the package.": "Tempelkan prompt dan minta alat AI menyelesaikan paket tersebut.",
+  "Copy the complete response and paste it back into MiniLearners for review.": "Salin seluruh respons dan tempelkan kembali ke MiniLearners untuk ditinjau.",
+  "Your external AI provider may have its own account requirements, privacy terms and usage charges.": "Penyedia AI eksternal mungkin memiliki persyaratan akun, ketentuan privasi, dan biaya penggunaan sendiri.",
+  "In-app contact and feedback submission is not connected yet. No support email or live contact channel has been configured in this preview.": "Fitur kontak dan pengiriman masukan di dalam aplikasi belum terhubung. Belum ada email dukungan atau saluran kontak langsung yang dikonfigurasi dalam pratinjau ini.",
+  "Please use the channel through which you received this preview to share feedback for now.": "Untuk saat ini, silakan gunakan saluran tempat Anda menerima pratinjau ini untuk menyampaikan masukan.",
+  "Got it": "Mengerti"
+});
+REVERSE_UI_TRANSLATIONS = Object.fromEntries(Object.entries(UI_TRANSLATIONS).map(([en, id]) => [id, en]));
+function translateInterface(language) {
+  if (typeof document === 'undefined') return () => {};
+  const dictionary = language === 'Bahasa Indonesia' ? UI_TRANSLATIONS : REVERSE_UI_TRANSLATIONS;
+  const skip = 'TEXTAREA, INPUT, PRE, CODE, SCRIPT, STYLE, .wsr-stage-title strong, .wsr-prompt-card summary strong';
+  const translateNode = (node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const parent = node.parentElement;
+      if (!parent || parent.closest(skip) || parent.isContentEditable) return;
+      const raw = node.nodeValue;
+      const trimmed = raw.trim();
+      const next = dictionary[trimmed];
+      if (next && next !== trimmed) node.nodeValue = raw.replace(trimmed, next);
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    const el = node;
+    ['placeholder', 'aria-label', 'title'].forEach(attr => {
+      const value = el.getAttribute(attr);
+      if (value && dictionary[value]) el.setAttribute(attr, dictionary[value]);
+    });
+    if (el.matches(skip) || el.isContentEditable) return;
+    el.childNodes.forEach(translateNode);
+  };
+  translateNode(document.querySelector('.app-shell') || document.body);
+  const root = document.querySelector('.app-shell') || document.body;
+  const observer = new MutationObserver(records => records.forEach(record => {
+    if (record.type === 'characterData') translateNode(record.target);
+    record.addedNodes?.forEach(translateNode);
+    if (record.type === 'attributes' && ['placeholder','aria-label','title'].includes(record.attributeName)) translateNode(record.target);
+  }));
+  observer.observe(root, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['placeholder','aria-label','title']});
+  return () => observer.disconnect();
+}
+
 function App() {
   const [page, setPage] = useState('dashboard');
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -210,15 +509,27 @@ function App() {
   const [selectedLibraryIdea, setSelectedLibraryIdea] = useState('');
   const [projects] = useState(initialProjects);
   const [settingsSection, setSettingsSection] = useState('account');
-  const [preferences, setPreferences] = useState({
-    appLanguage: 'English', country: 'Indonesia', timezone: 'Asia/Jakarta',
+  const [helpTopic, setHelpTopic] = useState('');
+  const [preferences, setPreferences] = useState(() => {
+    let savedLanguage = 'English';
+    try { savedLanguage = localStorage.getItem('ml-app-language') || 'English'; } catch {}
+    return {
+    appLanguage: savedLanguage, country: 'Indonesia', timezone: 'Asia/Jakarta',
     dateFormat: 'DD/MM/YYYY', numberFormat: '1,234.56',
     appearance: 'System', density: 'Comfortable', sidebar: 'Expanded', reducedMotion: false,
     storyPaper: '20 × 20 cm square', worksheetPaper: 'A4 portrait',
     orientation: 'Portrait', visualStyle: 'Automatic', palette: 'Automatic',
     creationLanguage: 'English', aiProvider: 'No preference'
+  };
   });
-  const updatePreference = (key, value) => setPreferences(current => ({ ...current, [key]: value }));
+  useEffect(() => {
+    try { localStorage.setItem('ml-app-language', preferences.appLanguage); } catch {}
+    return translateInterface(preferences.appLanguage);
+  }, [preferences.appLanguage]);
+  const updatePreference = (key, value) => {
+    setPreferences(current => ({ ...current, [key]: value }));
+    if (key === 'appLanguage') { try { localStorage.setItem('ml-app-language', value); } catch {} }
+  };
   const [form, setForm] = useState({
     title: '', age: '3–5 years', theme: '', character: '', lesson: '', pages: '10 story pages',
     supportingCharacters: '', setting: '', conflict: '', ending: 'Hopeful and heartwarming',
@@ -564,12 +875,13 @@ function App() {
           </div>}
           {settingsSection === 'help' && <div className="settings-section-body">
             <p className="settings-intro">A little guidance when you need it. Start with the basics, then get back to creating.</p>
-            <div className="settings-help-list"><button disabled><span className="help-list-icon"><BookOpen size={18}/></span><span><strong>Getting started</strong><small>Find your way around MiniLearners Creator Studio</small></span><ArrowRight size={16}/></button><button disabled><span className="help-list-icon"><BookOpen size={18}/></span><span><strong>Creating a storybook</strong><small>Build a brief and prepare your complete storybook prompt</small></span><ArrowRight size={16}/></button><button disabled><span className="help-list-icon"><PencilRuler size={18}/></span><span><strong>Creating worksheets</strong><small>Plan age-appropriate learning activities and pages</small></span><ArrowRight size={16}/></button><button disabled><span className="help-list-icon"><Sparkles size={18}/></span><span><strong>Using your own AI tool</strong><small>Copy prompts into ChatGPT, Gemini, Claude or another tool</small></span><ArrowRight size={16}/></button><button disabled><span className="help-list-icon"><Heart size={18}/></span><span><strong>Contact and feedback</strong><small>Support options will be available with the public beta</small></span><ArrowRight size={16}/></button></div>
+            <div className="settings-help-list"><button onClick={() => setHelpTopic('start')}><span className="help-list-icon"><BookOpen size={18}/></span><span><strong>Getting started</strong><small>Find your way around MiniLearners Creator Studio</small></span><ArrowRight size={16}/></button><button onClick={() => setHelpTopic('storybook')}><span className="help-list-icon"><BookOpen size={18}/></span><span><strong>Creating a storybook</strong><small>Build a brief and prepare your complete storybook prompt</small></span><ArrowRight size={16}/></button><button onClick={() => setHelpTopic('worksheet')}><span className="help-list-icon"><PencilRuler size={18}/></span><span><strong>Creating worksheets</strong><small>Plan age-appropriate learning activities and pages</small></span><ArrowRight size={16}/></button><button onClick={() => setHelpTopic('ai')}><span className="help-list-icon"><Sparkles size={18}/></span><span><strong>Using your own AI tool</strong><small>Copy prompts into ChatGPT, Gemini, Claude or another tool</small></span><ArrowRight size={16}/></button><button onClick={() => setHelpTopic('contact')}><span className="help-list-icon"><Heart size={18}/></span><span><strong>Contact and feedback</strong><small>Support options will be available with the public beta</small></span><ArrowRight size={16}/></button></div>
             <div className="settings-info-box"><strong>Need a hand?</strong><p>Help content is being prepared. These links are currently guides planned for the customer launch, not live support actions.</p></div>
           </div>}
           <div className="settings-footer-note"><span><Check size={14}/> Selections update this page preview</span><small>Settings are not yet saved after refresh or synced to an account.</small></div>
         </section>
       </div>
+      {helpTopic && <div className="ml-help-overlay" role="presentation" onClick={() => setHelpTopic('')}><section className="ml-help-modal" role="dialog" aria-modal="true" aria-labelledby="ml-help-title" onClick={event => event.stopPropagation()}><button className="ml-help-close" onClick={() => setHelpTopic('')} aria-label="Close guide"><X size={18}/></button><div className="eyebrow muted">MINILEARNERS GUIDE</div><h2 id="ml-help-title">{{start:'Getting started',storybook:'Creating a storybook',worksheet:'Creating worksheets',ai:'Using your own AI tool',contact:'Contact and feedback'}[helpTopic]}</h2>{{start: <><p>Choose Storybook Studio to plan a children's story, or Worksheet Studio to plan learning activities. Complete the brief, then select Quick Create to prepare a structured prompt package.</p><ol><li>Choose the studio that matches your project.</li><li>Fill in the key details. Optional fields can be left blank.</li><li>Prepare the prompt, then copy it into your preferred AI tool.</li><li>Bring the response back into the studio to organise and review it.</li></ol></>,storybook:<><p>Storybook Studio uses Quick Create to prepare the complete six-stage storybook production package.</p><ol><li>Enter the story idea, target age, characters and setting.</li><li>Set the story structure, character details and print specifications.</li><li>Choose the illustration direction and review the brief.</li><li>Select Prepare complete prompt, copy it into your AI tool, then paste the full response back to organise and review the stages.</li></ol></>,worksheet:<><p>Worksheet Studio helps you plan a complete, age-appropriate printable learning package.</p><ol><li>Choose the age range, subject, topic and activity format.</li><li>Set the learning objective, difficulty, page count and visual direction.</li><li>Select Quick Create and copy the prepared prompt into your AI tool.</li><li>Paste the complete six-stage response into Organise &amp; Review to inspect the stages and copy page prompts.</li></ol></>,ai:<><p>MiniLearners prepares prompts. It does not generate the story or worksheet itself, and it does not connect to your AI account.</p><ol><li>Copy the complete prompt from your chosen studio.</li><li>Open ChatGPT, Gemini, Claude or another AI tool separately.</li><li>Paste the prompt and ask the AI tool to complete the package.</li><li>Copy the complete response and paste it back into MiniLearners for review.</li></ol><p>Your external AI provider may have its own account requirements, privacy terms and usage charges.</p></>,contact:<><p>In-app contact and feedback submission is not connected yet. No support email or live contact channel has been configured in this preview.</p><p>Please use the channel through which you received this preview to share feedback for now.</p></>}[helpTopic]}<button className="primary-btn ml-help-done" onClick={() => setHelpTopic('')}>Got it</button></section></div>}
     </div>;
   };
 

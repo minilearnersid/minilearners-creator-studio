@@ -130,3 +130,17 @@
 .settings-footer-note span{font-size:11px}
 .settings-footer-note small{font-size:11px}
 @media(max-width:600px){.settings-heading h1{font-size:30px}}
+
+
+/* Functional in-app help guides */
+.settings-help-list button{cursor:pointer;transition:background .15s,border-color .15s}
+.settings-help-list button:hover{background:#f4f6ef;border-color:#dce4d4}
+.ml-help-overlay{position:fixed;inset:0;z-index:1000;background:#26331c75;display:grid;place-items:center;padding:20px}
+.ml-help-modal{position:relative;width:min(620px,100%);max-height:min(82vh,760px);overflow:auto;background:#fffefa;border:1px solid #e8eade;border-radius:18px;padding:28px;box-shadow:0 24px 70px #17200f30;color:#65715d}
+.ml-help-modal h2{font-family:Nunito,sans-serif;font-size:25px;color:#465241;margin:9px 34px 12px 0}
+.ml-help-modal p,.ml-help-modal li{font-size:14px;line-height:1.7;color:#737d6b}
+.ml-help-modal ol{padding-left:22px;margin:12px 0 20px}
+.ml-help-modal li{padding:3px 0}
+.ml-help-close{position:absolute;right:16px;top:16px;width:34px;height:34px;border:1px solid #e8eade;border-radius:9px;background:#f7f8f3;color:#68765e;display:grid;place-items:center;cursor:pointer}
+.ml-help-done{margin-top:8px}
+@media(max-width:600px){.ml-help-modal{padding:22px 18px}.ml-help-modal h2{font-size:21px}.ml-help-modal p,.ml-help-modal li{font-size:13px}}

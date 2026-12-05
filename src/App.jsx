@@ -209,6 +209,16 @@ function App() {
   const [randomIdea, setRandomIdea] = useState(null);
   const [selectedLibraryIdea, setSelectedLibraryIdea] = useState('');
   const [projects] = useState(initialProjects);
+  const [settingsSection, setSettingsSection] = useState('account');
+  const [preferences, setPreferences] = useState({
+    appLanguage: 'English', country: 'Indonesia', timezone: 'Asia/Jakarta',
+    dateFormat: 'DD/MM/YYYY', numberFormat: '1,234.56',
+    appearance: 'System', density: 'Comfortable', sidebar: 'Expanded', reducedMotion: false,
+    storyPaper: '20 × 20 cm square', worksheetPaper: 'A4 portrait',
+    orientation: 'Portrait', visualStyle: 'Automatic', palette: 'Automatic',
+    creationLanguage: 'English', aiProvider: 'No preference'
+  });
+  const updatePreference = (key, value) => setPreferences(current => ({ ...current, [key]: value }));
   const [form, setForm] = useState({
     title: '', age: '3–5 years', theme: '', character: '', lesson: '', pages: '10 story pages',
     supportingCharacters: '', setting: '', conflict: '', ending: 'Hopeful and heartwarming',
@@ -491,9 +501,81 @@ function App() {
     </>
   );
 
+  const SettingsPage = () => {
+    const sections = [
+      { id: 'account', title: 'Account Settings', subtitle: 'Your profile and sign-in details', icon: <Settings size={17}/> },
+      { id: 'language', title: 'Language & Region', subtitle: 'Language, timezone and formats', icon: <BookOpen size={17}/> },
+      { id: 'appearance', title: 'Appearance', subtitle: 'Make your workspace comfortable', icon: <Palette size={17}/> },
+      { id: 'creation', title: 'Creation Preferences', subtitle: 'Your default project settings', icon: <Sparkles size={17}/> },
+      { id: 'ai', title: 'AI Provider', subtitle: 'Choose the AI tool you usually use', icon: <Lightbulb size={17}/> },
+      { id: 'plan', title: 'Plan & Purchases', subtitle: 'Access and activation details', icon: <Heart size={17}/> },
+      { id: 'privacy', title: 'Privacy & Security', subtitle: 'Your data and account protection', icon: <Settings size={17}/> },
+      { id: 'help', title: 'Help & Support', subtitle: 'Guides and getting help', icon: <BookOpen size={17}/> }
+    ];
+    const field = (label, key, options) => <label className="settings-field"><span>{label}</span><select value={preferences[key]} onChange={e => updatePreference(key, e.target.value)}>{options.map(option => <option key={option}>{option}</option>)}</select></label>;
+    const toggle = (label, key, description) => <label className="settings-toggle"><span><strong>{label}</strong><small>{description}</small></span><input type="checkbox" checked={preferences[key]} onChange={e => updatePreference(key, e.target.checked)}/></label>;
+    const active = sections.find(section => section.id === settingsSection);
+    return <div className="settings-page">
+      <div className="settings-heading"><div><div className="eyebrow muted">MAKE IT YOURS</div><h1>Settings</h1><p>Shape your creative workspace. Your choices should make creating feel easier.</p></div><span className="settings-guest-pill">GUEST WORKSPACE</span></div>
+      <div className="settings-layout">
+        <nav className="settings-nav" aria-label="Settings categories">{sections.map(section => <button key={section.id} className={`settings-nav-item ${settingsSection === section.id ? 'active' : ''}`} onClick={() => setSettingsSection(section.id)}><span className="settings-nav-icon">{section.icon}</span><span><strong>{section.title}</strong><small>{section.subtitle}</small></span><ChevronRight size={15}/></button>)}</nav>
+        <section className="settings-content panel">
+          <div className="settings-content-heading"><div><div className="eyebrow muted">WORKSPACE PREFERENCES</div><h2>{active.title}</h2><p>{active.subtitle}</p></div></div>
+          {settingsSection === 'account' && <div className="settings-section-body">
+            <div className="settings-profile-card"><div className="settings-avatar">ML</div><div><strong>Guest Creator</strong><span>Guest access · No account connected</span></div><span className="settings-status">GUEST</span></div>
+            <div className="settings-info-box"><strong>Your creative space is ready to explore.</strong><p>Create an account when registration becomes available to save projects, sync preferences across devices and manage purchases.</p></div>
+            <div className="settings-detail-row"><span>Profile details</span><strong>Available after registration</strong></div>
+            <div className="settings-detail-row"><span>Email and password</span><strong>Not connected</strong></div>
+            <div className="settings-detail-row"><span>Account deletion</span><strong>No account to delete</strong></div>
+          </div>}
+          {settingsSection === 'language' && <div className="settings-section-body">
+            <p className="settings-intro">Choose the language used across the MiniLearners interface. This is separate from the language of an individual storybook or worksheet.</p>
+            <div className="settings-fields-grid">{field('App language','appLanguage',['English','Bahasa Indonesia'])}{field('Country / region','country',['Indonesia','Malaysia','United States','United Kingdom','Australia','Other'])}{field('Timezone','timezone',['Asia/Jakarta','Asia/Makassar','Asia/Jayapura','Asia/Kuala_Lumpur','Asia/Singapore','UTC'])}{field('Date format','dateFormat',['DD/MM/YYYY','MM/DD/YYYY','YYYY-MM-DD'])}{field('Number format','numberFormat',['1,234.56','1.234,56','1 234,56'])}</div>
+            <div className="settings-info-box"><strong>Good to know</strong><p>Changing the app language will not translate existing projects. You can choose a different creation language for each project.</p></div>
+          </div>}
+          {settingsSection === 'appearance' && <div className="settings-section-body">
+            <p className="settings-intro">A calm workspace should feel comfortable on your screen, day or night.</p>
+            <div className="settings-choice-group"><strong>Colour theme</strong><div className="settings-choice-row">{['Light','Dark','System'].map(value => <button key={value} className={`settings-choice ${preferences.appearance === value ? 'selected' : ''}`} onClick={() => updatePreference('appearance',value)}><span className={`theme-swatch ${value.toLowerCase()}`}/>{value}</button>)}</div><small>Theme selection is a preview control for now; app-wide theme switching will be connected with preference persistence.</small></div>
+            <div className="settings-fields-grid">{field('Workspace density','density',['Comfortable','Compact'])}{field('Desktop sidebar','sidebar',['Expanded','Collapsed'])}</div>
+            {toggle('Reduce motion','reducedMotion','Use fewer animations and movement effects.')}
+            <div className="settings-info-box"><strong>MiniLearners identity stays familiar</strong><p>Light and dark themes will retain the warm, thoughtful MiniLearners visual identity.</p></div>
+          </div>}
+          {settingsSection === 'creation' && <div className="settings-section-body">
+            <p className="settings-intro">Set starting points for new projects. You can always change these inside an individual studio.</p>
+            <div className="settings-subheading">Studio defaults</div><div className="settings-fields-grid">{field('Storybook page size','storyPaper',['20 × 20 cm square','A4 portrait','A4 landscape','A5 portrait','US Letter portrait'])}{field('Worksheet page size','worksheetPaper',['A4 portrait','A4 landscape','A5 portrait','US Letter portrait','US Letter landscape'])}{field('Default orientation','orientation',['Portrait','Landscape','Square'])}</div>
+            <div className="settings-subheading">Visual direction</div><div className="settings-fields-grid">{field('Illustration style','visualStyle',['Automatic','Soft watercolor','Cute cartoon','Modern flat illustration','Hand-drawn','Realistic','Minimalist','No preference'])}{field('Colour palette','palette',['Automatic','Pastel Rainbow','Bright & Playful','Soft Earthy','Ocean Colours','Monochrome','Custom Colours'])}{field('Default creation language','creationLanguage',['English','Bahasa Indonesia'])}</div>
+            <div className="settings-info-box"><strong>Automatic means thoughtful, not one-size-fits-all.</strong><p>When selected, the visual style and palette should complement the project theme and target age. Project-specific choices always take priority.</p></div>
+          </div>}
+          {settingsSection === 'ai' && <div className="settings-section-body">
+            <p className="settings-intro">Tell us which AI tool you usually work with so we can tailor guidance and instructions.</p>
+            <div className="settings-provider-grid">{['ChatGPT','Gemini','Claude','Other','No preference'].map(provider => <button key={provider} className={`settings-provider ${preferences.aiProvider === provider ? 'selected' : ''}`} onClick={() => updatePreference('aiProvider',provider)}><span className="provider-mark">{provider === 'ChatGPT' ? '✳' : provider === 'Gemini' ? '✦' : provider === 'Claude' ? '✳' : '＋'}</span><strong>{provider}</strong><span>{preferences.aiProvider === provider ? 'Selected' : 'Choose provider'}</span></button>)}</div>
+            <div className="settings-info-box"><strong>Your AI account stays yours.</strong><p>MiniLearners prepares prompts. It does not connect to your AI account, collect API keys or passwords, or charge AI usage fees.</p></div>
+          </div>}
+          {settingsSection === 'plan' && <div className="settings-section-body">
+            <div className="settings-plan-card"><div><span className="eyebrow">CURRENT ACCESS</span><h3>Guest Preview</h3><p>Explore the creative workspace. Account registration and trial activation will be available in a later release.</p></div><span className="settings-plan-icon"><Sprout size={26}/></span></div>
+            <div className="settings-subheading">Full Access includes</div><div className="settings-benefit-list"><span>✓ Storybook Studio</span><span>✓ Worksheet Studio</span><span>✓ Unlimited prompt packages</span><span>✓ Projects and saved prompts</span><span>✓ Access across your devices</span></div>
+            <div className="settings-info-box"><strong>One-time purchase. No subscription.</strong><p>Indonesia and Malaysia customers will use Lynk.id. Other international customers will use Gumroad. Prices will be shown on the relevant storefront, not inside the app.</p></div>
+            <div className="settings-detail-row"><span>Purchase history</span><strong>Available after sign-in</strong></div><div className="settings-detail-row"><span>Activation code</span><strong>Not yet activated</strong></div>
+          </div>}
+          {settingsSection === 'privacy' && <div className="settings-section-body">
+            <p className="settings-intro">Your creative work and account details deserve careful handling.</p>
+            <div className="settings-security-list"><div><strong>Sign-in security</strong><span>Password recovery and verified email will be available with accounts.</span></div><div><strong>Active sessions</strong><span>Device and session management requires a registered account.</span></div><div><strong>Your data</strong><span>Data export and account deletion controls will be available in your account.</span></div><div><strong>Project recovery</strong><span>Recoverable project backups are planned for a 30-day retention period.</span></div></div>
+            <div className="settings-info-box"><strong>Privacy by design</strong><p>MiniLearners does not ask for external AI passwords or API keys. Account and data controls will be enabled as the secure account system is implemented.</p></div>
+          </div>}
+          {settingsSection === 'help' && <div className="settings-section-body">
+            <p className="settings-intro">A little guidance when you need it. Start with the basics, then get back to creating.</p>
+            <div className="settings-help-list"><button disabled><span className="help-list-icon"><BookOpen size={18}/></span><span><strong>Getting started</strong><small>Find your way around MiniLearners Creator Studio</small></span><ArrowRight size={16}/></button><button disabled><span className="help-list-icon"><BookOpen size={18}/></span><span><strong>Creating a storybook</strong><small>Build a brief and prepare your complete storybook prompt</small></span><ArrowRight size={16}/></button><button disabled><span className="help-list-icon"><PencilRuler size={18}/></span><span><strong>Creating worksheets</strong><small>Plan age-appropriate learning activities and pages</small></span><ArrowRight size={16}/></button><button disabled><span className="help-list-icon"><Sparkles size={18}/></span><span><strong>Using your own AI tool</strong><small>Copy prompts into ChatGPT, Gemini, Claude or another tool</small></span><ArrowRight size={16}/></button><button disabled><span className="help-list-icon"><Heart size={18}/></span><span><strong>Contact and feedback</strong><small>Support options will be available with the public beta</small></span><ArrowRight size={16}/></button></div>
+            <div className="settings-info-box"><strong>Need a hand?</strong><p>Help content is being prepared. These links are currently guides planned for the customer launch, not live support actions.</p></div>
+          </div>}
+          <div className="settings-footer-note"><span><Check size={14}/> Selections update this page preview</span><small>Settings are not yet saved after refresh or synced to an account.</small></div>
+        </section>
+      </div>
+    </div>;
+  };
+
   const SimplePage = ({ title, description, children }) => <div className="simple-page"><div className="eyebrow muted">YOUR CREATIVE SPACE</div><h1>{title}</h1><p>{description}</p>{children}</div>;
 
-  return <div className="app-shell"><Sidebar/>{mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)}/>}<main className="main-area"><Header/><div className="page-content">{page === 'dashboard' ? <Dashboard/> : page === 'storybook' ? <StorybookWorkflow form={form}/> : page === 'worksheet' ? Studio() : page === 'projects' ? <SimplePage title="My Projects" description="Your creative ideas, all in one place."><div className="panel empty-projects"><FolderOpen size={30}/><h3>Your saved projects will live here.</h3><p>Project saving and account sync are part of the next development stage. For now, you can create and copy prompts in either studio.</p><button className="primary-btn" onClick={() => openStudio('storybook')}>Create your first project <ArrowRight size={15}/></button></div></SimplePage> : <SimplePage title="Settings" description="Your workspace preferences."><div className="panel empty-projects"><Settings size={30}/><h3>Guest workspace</h3><p>You can explore the studio without creating an account. Optional accounts and saved preferences will be added in a later release.</p></div></SimplePage>}</div><footer className="footer"><span>© 2026 MiniLearners Creator Studio</span><span>Made for little learners, and the big imaginations behind them. <Heart size={12}/></span></footer></main></div>;
+  return <div className="app-shell"><Sidebar/>{mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)}/>}<main className="main-area"><Header/><div className="page-content">{page === 'dashboard' ? <Dashboard/> : page === 'storybook' ? <StorybookWorkflow form={form}/> : page === 'worksheet' ? Studio() : page === 'projects' ? <SimplePage title="My Projects" description="Your creative ideas, all in one place."><div className="panel empty-projects"><FolderOpen size={30}/><h3>Your saved projects will live here.</h3><p>Project saving and account sync are part of the next development stage. For now, you can create and copy prompts in either studio.</p><button className="primary-btn" onClick={() => openStudio('storybook')}>Create your first project <ArrowRight size={15}/></button></div></SimplePage> : <SettingsPage/>}</div><footer className="footer"><span>© 2026 MiniLearners Creator Studio</span><span>Made for little learners, and the big imaginations behind them. <Heart size={12}/></span></footer></main></div>;
 }
 
 export default App;

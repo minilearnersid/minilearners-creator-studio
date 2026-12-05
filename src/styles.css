@@ -93,3 +93,40 @@
 .settings-footer-note small{font-size:9px;color:#a0a394;text-align:right}
 @media(max-width:900px){.settings-layout{grid-template-columns:1fr}.settings-nav{display:grid;grid-template-columns:1fr 1fr}.settings-content{padding:20px}}
 @media(max-width:600px){.settings-heading{flex-direction:column;margin-bottom:18px}.settings-heading h1{font-size:28px}.settings-guest-pill{margin-top:0}.settings-nav{grid-template-columns:1fr}.settings-nav-item{padding:10px}.settings-content{padding:17px 14px}.settings-fields-grid,.settings-provider-grid,.settings-benefit-list{grid-template-columns:1fr}.settings-footer-note{align-items:flex-start;flex-direction:column}.settings-footer-note small{text-align:left}.settings-profile-card{align-items:flex-start}.settings-profile-card .settings-status{margin-left:auto}}
+
+/* Settings typography: increase text by approximately 2px for readability */
+.settings-heading h1{font-size:34px}
+.settings-heading p{font-size:14px}
+.settings-guest-pill{font-size:11px}
+.settings-nav-item strong{font-size:13px}
+.settings-nav-item small{font-size:11px}
+.settings-content-heading h2{font-size:22px}
+.settings-content-heading p{font-size:13px}
+.settings-intro{font-size:13px}
+.settings-profile-card strong{font-size:15px}
+.settings-profile-card span{font-size:12px}
+.settings-profile-card .settings-status{font-size:10px}
+.settings-info-box strong{font-size:14px}
+.settings-info-box p{font-size:12px}
+.settings-detail-row{font-size:12px}
+.settings-detail-row strong{font-size:12px}
+.settings-field{font-size:12px}
+.settings-field select{font-size:13px}
+.settings-subheading{font-size:15px}
+.settings-choice-group>strong{font-size:13px}
+.settings-choice{font-size:12px}
+.settings-choice-group>small{font-size:11px}
+.settings-toggle strong{font-size:13px}
+.settings-toggle small{font-size:11px}
+.settings-provider strong{font-size:13px}
+.settings-provider>span:last-child{font-size:11px}
+.settings-plan-card h3{font-size:22px}
+.settings-plan-card p{font-size:12px}
+.settings-benefit-list span{font-size:12px}
+.settings-security-list strong{font-size:13px}
+.settings-security-list span{font-size:12px}
+.settings-help-list strong{font-size:13px}
+.settings-help-list small{font-size:11px}
+.settings-footer-note span{font-size:11px}
+.settings-footer-note small{font-size:11px}
+@media(max-width:600px){.settings-heading h1{font-size:30px}}

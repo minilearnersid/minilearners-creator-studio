@@ -942,6 +942,7 @@ function App() {
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState('signin');
   const [authEmail, setAuthEmail] = useState('');
+  const [authUsername, setAuthUsername] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
   const [authMessage, setAuthMessage] = useState('');
@@ -986,10 +987,17 @@ function App() {
         if (error) throw error;
         setAuthMessage('Your password has been updated.');
       } else if (authMode === 'signup') {
+        const normalizedUsername = authUsername.trim().toLowerCase();
+        if (!/^[a-zA-Z0-9_]{3,30}$/.test(normalizedUsername)) {
+          throw new Error('Username must be 3–30 characters and contain only letters, numbers, or underscores.');
+        }
         const { data, error } = await supabase.auth.signUp({
           email: authEmail.trim(),
           password: authPassword,
-          options: { emailRedirectTo: window.location.origin }
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: { username: normalizedUsername }
+          }
         });
         if (error) throw error;
         setAuthMessage(data.session
@@ -1492,6 +1500,7 @@ function App() {
         <h2 id="ml-auth-title">{authMode === 'signup' ? 'Create your account' : authMode === 'reset' ? 'Reset your password' : authMode === 'update' ? 'Choose a new password' : 'Welcome back'}</h2>
         <p>{authMode === 'signup' ? 'Create an account to establish your MiniLearners sign-in.' : authMode === 'reset' ? 'We will email you a secure password-reset link if the address is registered.' : authMode === 'update' ? 'Choose a new password for your MiniLearners account.' : 'Sign in to your MiniLearners account, or keep exploring as a guest.'}</p>
         <form className="ml-auth-form" onSubmit={submitAuth}>
+          {authMode === 'signup' && <label>Username<input type="text" value={authUsername} onChange={(event) => setAuthUsername(event.target.value)} autoComplete="username" minLength={3} maxLength={30} pattern="[A-Za-z0-9_]{3,30}" required placeholder="Choose a username"/><small>3–30 characters. Letters, numbers, and underscores only.</small></label>}
           <label>Email address<input type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} autoComplete="email" required placeholder="you@example.com"/></label>
           {authMode !== 'reset' && <label>{authMode === 'update' ? 'New password' : 'Password'}<input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} minLength={8} required placeholder="At least 8 characters"/></label>}
           {authMode === 'signin' && <button className="ml-auth-text-link" type="button" onClick={() => { setAuthMode('reset'); setAuthMessage(''); }}>Forgot password?</button>}

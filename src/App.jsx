@@ -939,6 +939,10 @@ const authStyles = `
 
 function App() {
   const [session, setSession] = useState(null);
+  const [accountProfile, setAccountProfile] = useState(null);
+  const [accountEntitlement, setAccountEntitlement] = useState(null);
+  const [accountDataLoading, setAccountDataLoading] = useState(false);
+  const [accountDataError, setAccountDataError] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState('signin');
   const [authEmail, setAuthEmail] = useState('');
@@ -972,6 +976,55 @@ function App() {
       listener.subscription.unsubscribe();
     };
   }, []);
+
+  // Load the signed-in user's profile and entitlement from their own RLS-protected rows.
+  useEffect(() => {
+    const userId = session?.user?.id;
+    if (!supabase || !userId) {
+      setAccountProfile(null);
+      setAccountEntitlement(null);
+      setAccountDataError('');
+      setAccountDataLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+    setAccountDataLoading(true);
+    setAccountDataError('');
+
+    const loadAccountData = async () => {
+      try {
+        const [profileResult, entitlementResult] = await Promise.all([
+          supabase
+            .from('profiles')
+            .select('full_name, username')
+            .eq('id', userId)
+            .maybeSingle(),
+          supabase
+            .from('entitlements')
+            .select('access_level, status')
+            .eq('user_id', userId)
+            .limit(1)
+            .maybeSingle()
+        ]);
+
+        if (!active) return;
+        if (profileResult.error) throw profileResult.error;
+        if (entitlementResult.error) throw entitlementResult.error;
+
+        setAccountProfile(profileResult.data || null);
+        setAccountEntitlement(entitlementResult.data || null);
+      } catch (error) {
+        if (!active) return;
+        setAccountDataError(error?.message || 'We could not load your account details. Please refresh and try again.');
+      } finally {
+        if (active) setAccountDataLoading(false);
+      }
+    };
+
+    loadAccountData();
+    return () => { active = false; };
+  }, [session?.user?.id]);
 
   const submitAuth = async (event) => {
     event.preventDefault();
@@ -1381,16 +1434,20 @@ function App() {
     const toggle = (label, key, description) => <label className="settings-toggle"><span><strong>{label}</strong><small>{description}</small></span><input type="checkbox" checked={preferences[key]} onChange={e => updatePreference(key, e.target.checked)}/></label>;
     const active = sections.find(section => section.id === settingsSection);
     return <div className="settings-page">
-      <div className="settings-heading"><div><div className="eyebrow muted">MAKE IT YOURS</div><h1>Settings</h1><p>Shape your creative workspace. Your choices should make creating feel easier.</p></div><span className="settings-guest-pill">GUEST WORKSPACE</span></div>
+      <div className="settings-heading"><div><div className="eyebrow muted">MAKE IT YOURS</div><h1>Settings</h1><p>Shape your creative workspace. Your choices should make creating feel easier.</p></div><span className="settings-guest-pill">{session ? 'MY ACCOUNT' : 'GUEST WORKSPACE'}</span></div>
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="Settings categories">{sections.map(section => <button key={section.id} className={`settings-nav-item ${settingsSection === section.id ? 'active' : ''}`} onClick={() => setSettingsSection(section.id)}><span className="settings-nav-icon">{section.icon}</span><span><strong>{section.title}</strong><small>{section.subtitle}</small></span><ChevronRight size={15}/></button>)}</nav>
         <section className="settings-content panel">
           <div className="settings-content-heading"><div><div className="eyebrow muted">WORKSPACE PREFERENCES</div><h2>{active.title}</h2><p>{active.subtitle}</p></div></div>
           {settingsSection === 'account' && <div className="settings-section-body">
-            <div className="settings-profile-card"><div className="settings-avatar">{session?.user?.email?.slice(0, 1)?.toUpperCase() || 'ML'}</div><div><strong>{session?.user?.email || 'Guest Creator'}</strong><span>{session ? 'Signed in with email' : 'Guest access · No account connected'}</span></div><span className="settings-status">{session ? 'ACTIVE' : 'GUEST'}</span></div>
+            <div className="settings-profile-card"><div className="settings-avatar">{session?.user?.email?.slice(0, 1)?.toUpperCase() || 'ML'}</div><div><strong>{session ? (accountProfile?.username ? `@${accountProfile.username}` : (session.user.user_metadata?.username ? `@${session.user.user_metadata.username}` : 'MiniLearners Creator')) : 'Guest Creator'}</strong><span>{session?.user?.email || 'Guest access · No account connected'}</span></div><span className="settings-status">{session ? 'ACTIVE' : 'GUEST'}</span></div>
             {!supabase && <div className="settings-info-box"><strong>Account access needs configuration</strong><p>Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or VITE_SUPABASE_ANON_KEY) to your Netlify environment variables, then redeploy. Guest access will continue to work in the meantime.</p></div>}
             {session ? <>
-              <div className="settings-info-box"><strong>You are signed in.</strong><p>Your account session is active on this device. Project saving, purchase activation and cross-device sync are separate features and are not enabled by this sign-in update.</p></div>
+              <div className="settings-info-box"><strong>You are signed in.</strong><p>Your MiniLearners account is connected on this device. Your username and access level are loaded from your Supabase account records. Project saving, purchase activation and cross-device sync remain separate features.</p></div>
+              {accountDataLoading && <div className="settings-detail-row"><span>Account details</span><strong>Loading…</strong></div>}
+              {accountDataError && <div className="settings-info-box"><strong>Some account details could not be loaded.</strong><p>{accountDataError}</p></div>}
+              <div className="settings-detail-row"><span>Username</span><strong>{accountProfile?.username ? `@${accountProfile.username}` : (session.user.user_metadata?.username ? `@${session.user.user_metadata.username}` : 'Not set')}</strong></div>
+              {accountProfile?.full_name && <div className="settings-detail-row"><span>Full name</span><strong>{accountProfile.full_name}</strong></div>}
               <div className="settings-detail-row"><span>Email address</span><strong>{session.user.email}</strong></div>
               <div className="settings-detail-row"><span>Email verification</span><strong>{session.user.email_confirmed_at ? 'Verified' : 'Pending'}</strong></div>
               <button className="secondary-btn ml-auth-inline-btn" onClick={signOut} type="button">Sign out</button>
@@ -1423,7 +1480,9 @@ function App() {
             <div className="settings-info-box"><strong>Your AI account stays yours.</strong><p>MiniLearners prepares prompts. It does not connect to your AI account, collect API keys or passwords, or charge AI usage fees.</p></div>
           </div>}
           {settingsSection === 'plan' && <div className="settings-section-body">
-            <div className="settings-plan-card"><div><span className="eyebrow">CURRENT ACCESS</span><h3>Guest Preview</h3><p>Explore the creative workspace. Create an account or continue as a guest.</p></div><span className="settings-plan-icon"><Sprout size={26}/></span></div>
+            <div className="settings-plan-card"><div><span className="eyebrow">CURRENT ACCESS</span><h3>{!session ? 'Guest Preview' : accountDataLoading ? 'Checking access…' : accountEntitlement ? (accountEntitlement.access_level || 'Account Access').split(/[_-]+/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ') : 'Account Registered'}</h3><p>{!session ? 'Explore the creative workspace as a guest. Create an account or sign in to view your account access.' : accountDataLoading ? 'We are checking the access entitlement linked to your account.' : accountEntitlement ? `Your ${String(accountEntitlement.access_level || 'account').replace(/[_-]+/g, ' ')} entitlement is ${String(accountEntitlement.status || 'unavailable').toLowerCase()}.` : 'Your account is signed in, but no entitlement record was returned. Please contact support if you expected an access plan to appear.'}</p></div><span className="settings-plan-icon"><Sprout size={26}/></span></div>
+            {session && accountDataError && <div className="settings-info-box"><strong>We could not verify your access.</strong><p>{accountDataError}</p></div>}
+            {session && accountEntitlement && <div className="settings-detail-row"><span>Entitlement status</span><strong>{String(accountEntitlement.status || 'Unknown').toUpperCase()}</strong></div>}
             <div className="settings-subheading">Full Access includes</div><div className="settings-benefit-list"><span>✓ Storybook Studio</span><span>✓ Worksheet Studio</span><span>✓ Unlimited prompt packages</span><span>✓ Projects and saved prompts</span><span>✓ Access across your devices</span></div>
             <div className="settings-info-box"><strong>One-time purchase. No subscription.</strong><p>Indonesia and Malaysia customers will use Lynk.id. Other international customers will use Gumroad. Prices will be shown on the relevant storefront, not inside the app.</p></div>
             <div className="settings-storefronts">
@@ -1431,7 +1490,8 @@ function App() {
               <a className="settings-storefront-link lynk" href="https://lynkid.me/minilearnersid/80o88przgk45" target="_blank" rel="noopener noreferrer">Lynk.id · Indonesia &amp; Malaysia <ArrowRight size={15}/></a>
               <a className="settings-storefront-link gumroad" href="https://minilearners.gumroad.com/l/mcs-fullaccess" target="_blank" rel="noopener noreferrer">Gumroad · International <ArrowRight size={15}/></a>
             </div>
-            <div className="settings-detail-row"><span>Purchase history</span><strong>Available after sign-in</strong></div><div className="settings-detail-row"><span>Activation code</span><strong>Not yet activated</strong></div>
+            <div className="settings-detail-row"><span>Purchase history</span><strong>Not connected yet</strong></div>
+            <div className="settings-detail-row"><span>Account access</span><strong>{session ? (accountEntitlement ? `${accountEntitlement.access_level || 'Unknown'} · ${accountEntitlement.status || 'Unknown'}` : (accountDataLoading ? 'Checking…' : 'Not available')) : 'Guest preview'}</strong></div>
           </div>}
           {settingsSection === 'privacy' && <div className="settings-section-body">
             <p className="settings-intro">Your creative work and account details deserve careful handling.</p>

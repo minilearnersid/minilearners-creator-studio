@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -1380,7 +1380,7 @@ function App() {
           <div className="settings-content-heading"><div><div className="eyebrow muted">WORKSPACE PREFERENCES</div><h2>{active.title}</h2><p>{active.subtitle}</p></div></div>
           {settingsSection === 'account' && <div className="settings-section-body">
             <div className="settings-profile-card"><div className="settings-avatar">{session?.user?.email?.slice(0, 1)?.toUpperCase() || 'ML'}</div><div><strong>{session?.user?.email || 'Guest Creator'}</strong><span>{session ? 'Signed in with email' : 'Guest access · No account connected'}</span></div><span className="settings-status">{session ? 'ACTIVE' : 'GUEST'}</span></div>
-            {!supabase && <div className="settings-info-box"><strong>Account access needs configuration</strong><p>Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your Netlify environment variables, then redeploy. Guest access will continue to work in the meantime.</p></div>}
+            {!supabase && <div className="settings-info-box"><strong>Account access needs configuration</strong><p>Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (or VITE_SUPABASE_ANON_KEY) to your Netlify environment variables, then redeploy. Guest access will continue to work in the meantime.</p></div>}
             {session ? <>
               <div className="settings-info-box"><strong>You are signed in.</strong><p>Your account session is active on this device. Project saving, purchase activation and cross-device sync are separate features and are not enabled by this sign-in update.</p></div>
               <div className="settings-detail-row"><span>Email address</span><strong>{session.user.email}</strong></div>

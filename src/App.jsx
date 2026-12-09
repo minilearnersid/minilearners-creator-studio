@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createClient } from '@supabase/supabase-js';
 import StorybookWorkflow from '../StorybookWorkflow.jsx';
 import WorksheetPackageReview from './WorksheetPackageReview.jsx';
 import {
@@ -6,6 +7,14 @@ import {
   Sparkles, ArrowRight, Clock3, WandSparkles, Copy, Check, Menu, X,
   ChevronRight, FileText, Palette, GraduationCap, Heart, Lightbulb
 } from 'lucide-react';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabase = supabaseUrl && supabaseAnonKey
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    })
+  : null;
 
 const initialProjects = [
   { title: 'Finnie and the Missing Butterfly', type: 'Storybook', date: 'Recent project', color: 'peach' },
@@ -332,7 +341,7 @@ const UI_TRANSLATIONS = {
   "MiniLearners prepares prompts. It does not connect to your AI account, collect API keys or passwords, or charge AI usage fees.": "MiniLearners menyiapkan prompt. Aplikasi ini tidak terhubung ke akun AI Anda, tidak mengumpulkan API key atau kata sandi, dan tidak mengenakan biaya penggunaan AI.",
   "CURRENT ACCESS": "AKSES SAAT INI",
   "Guest Preview": "Pratinjau Tamu",
-  "Explore the creative workspace. Account registration and trial activation will be available in a later release.": "Jelajahi ruang kerja kreatif. Pendaftaran akun dan aktivasi uji coba akan tersedia pada rilis berikutnya.",
+  "Explore the creative workspace. Create an account or continue as a guest.": "Jelajahi ruang kerja kreatif. Pendaftaran akun dan aktivasi uji coba akan tersedia pada rilis berikutnya.",
   "Full Access includes": "Akses Penuh mencakup",
   "Unlimited prompt packages": "Paket prompt tanpa batas",
   "Projects and saved prompts": "Proyek dan prompt tersimpan",
@@ -348,7 +357,7 @@ const UI_TRANSLATIONS = {
   "Not yet activated": "Belum diaktifkan",
   "Your creative work and account details deserve careful handling.": "Karya kreatif dan detail akun Anda perlu dijaga dengan baik.",
   "Sign-in security": "Keamanan masuk",
-  "Password recovery and verified email will be available with accounts.": "Pemulihan kata sandi dan verifikasi email akan tersedia bersama fitur akun.",
+  "Email confirmation and password recovery are handled through the configured authentication provider.": "Pemulihan kata sandi dan verifikasi email akan tersedia bersama fitur akun.",
   "Active sessions": "Sesi aktif",
   "Device and session management requires a registered account.": "Pengelolaan perangkat dan sesi memerlukan akun terdaftar.",
   "Your data": "Data Anda",
@@ -356,7 +365,7 @@ const UI_TRANSLATIONS = {
   "Project recovery": "Pemulihan proyek",
   "Recoverable project backups are planned for a 30-day retention period.": "Cadangan proyek yang dapat dipulihkan direncanakan disimpan selama 30 hari.",
   "Privacy by design": "Privasi sejak perancangan",
-  "MiniLearners does not ask for external AI passwords or API keys. Account and data controls will be enabled as the secure account system is implemented.": "MiniLearners tidak meminta kata sandi atau API key AI eksternal. Kontrol akun dan data akan diaktifkan saat sistem akun yang aman diterapkan.",
+  "MiniLearners does not ask for external AI passwords or API keys. Sign-in uses Supabase Authentication. Project data controls and account deletion still need their own implementation.": "MiniLearners tidak meminta kata sandi atau API key AI eksternal. Kontrol akun dan data akan diaktifkan saat sistem akun yang aman diterapkan.",
   "A little guidance when you need it. Start with the basics, then get back to creating.": "Panduan singkat saat Anda membutuhkannya. Mulai dari dasar, lalu lanjutkan berkarya.",
   "Getting started": "Memulai",
   "Find your way around MiniLearners Creator Studio": "Mengenal MiniLearners Creator Studio",
@@ -900,8 +909,129 @@ function translateInterface(language) {
   return () => observer.disconnect();
 }
 
+
+const authStyles = `
+.ml-account-trigger{width:100%;text-align:left;background:transparent;border:0;color:inherit;cursor:pointer;font:inherit}
+.ml-header-account{border:0;background:transparent;cursor:pointer;font:inherit}
+.ml-account-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.ml-auth-inline-btn{margin-top:14px}
+.ml-auth-overlay{position:fixed;inset:0;z-index:1000;background:rgba(30,38,32,.48);display:flex;align-items:center;justify-content:center;padding:22px;overflow-y:auto}
+.ml-auth-dialog{position:relative;width:min(100%,460px);background:#fffdf8;border:1px solid #e9e2d4;border-radius:22px;padding:34px;box-shadow:0 24px 80px rgba(28,38,30,.22);color:#28362d}
+.ml-auth-close{position:absolute;right:16px;top:16px;width:36px;height:36px;border:0;border-radius:50%;background:#f3f0e8;color:#425347;display:grid;place-items:center;cursor:pointer}
+.ml-auth-brand{display:flex;align-items:center;gap:9px;font-size:11px;font-weight:800;letter-spacing:1.5px;color:#64775e;margin-bottom:28px}
+.ml-auth-mark{width:36px;height:36px;border-radius:12px;background:#e8eee2;display:grid;place-items:center;color:#607653}
+.ml-auth-dialog h2{font-family:Georgia,serif;font-size:30px;line-height:1.15;margin:8px 0 10px;color:#29392f}
+.ml-auth-dialog>p{font-size:14px;line-height:1.65;color:#68736a;margin:0 0 22px}
+.ml-auth-form{display:grid;gap:14px}
+.ml-auth-form label{display:grid;gap:7px;font-size:13px;font-weight:650;color:#435247}
+.ml-auth-form input{width:100%;box-sizing:border-box;border:1px solid #dcded3;border-radius:10px;padding:12px 13px;background:#fff;font:inherit;font-size:14px;color:#28362d;outline:none}
+.ml-auth-form input:focus{border-color:#839978;box-shadow:0 0 0 3px rgba(131,153,120,.15)}
+.ml-auth-submit{width:100%;justify-content:center;margin-top:4px}
+.ml-auth-submit:disabled{opacity:.55;cursor:not-allowed}
+.ml-auth-text-link{justify-self:end;border:0;background:none;color:#647d57;font-size:12px;font-weight:650;cursor:pointer;padding:0}
+.ml-auth-switch{font-size:13px;text-align:center;color:#69756c;margin-top:20px}
+.ml-auth-switch button{border:0;background:none;color:#5e7852;font:inherit;font-weight:750;cursor:pointer;padding:0 2px}
+.ml-auth-guest{display:block;margin:15px auto 0;border:0;background:none;color:#7a827b;font-size:12px;cursor:pointer}
+.ml-auth-notice,.ml-auth-message{font-size:12px;line-height:1.55;padding:11px 13px;border-radius:10px;margin-top:14px;background:#f3f0e8;color:#665f4f}
+.ml-auth-message{background:#edf3e9;color:#435d3c}
+@media(max-width:520px){.ml-auth-dialog{padding:28px 22px;border-radius:18px}.ml-auth-dialog h2{font-size:26px}}
+`;
+
 function App() {
+  const [session, setSession] = useState(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState('signin');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authMessage, setAuthMessage] = useState('');
   const [page, setPage] = useState('dashboard');
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    let alive = true;
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (alive && !error) setSession(data.session);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      setSession(nextSession);
+      if (event === 'PASSWORD_RECOVERY') {
+        setAuthMode('update');
+        setAuthOpen(true);
+        setAuthMessage('');
+      }
+      if (nextSession && event !== 'PASSWORD_RECOVERY') {
+        setAuthOpen(false);
+        setAuthPassword('');
+        setAuthMessage('');
+      }
+    });
+    return () => {
+      alive = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  const submitAuth = async (event) => {
+    event.preventDefault();
+    if (!supabase) {
+      setAuthMessage('Account access is not configured yet. Add the Supabase environment variables in Netlify to enable sign-in.');
+      return;
+    }
+    setAuthBusy(true);
+    setAuthMessage('');
+    try {
+      if (authMode === 'update') {
+        const { error } = await supabase.auth.updateUser({ password: authPassword });
+        if (error) throw error;
+        setAuthMessage('Your password has been updated.');
+      } else if (authMode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email: authEmail.trim(),
+          password: authPassword,
+          options: { emailRedirectTo: window.location.origin }
+        });
+        if (error) throw error;
+        setAuthMessage(data.session
+          ? 'Your account has been created and you are signed in.'
+          : 'Check your email for the confirmation link to finish creating your account.');
+      } else if (authMode === 'reset') {
+        const { error } = await supabase.auth.resetPasswordForEmail(authEmail.trim(), {
+          redirectTo: `${window.location.origin}/`
+        });
+        if (error) throw error;
+        setAuthMessage('If an account exists for that email, a password-reset link has been sent.');
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: authEmail.trim(),
+          password: authPassword
+        });
+        if (error) throw error;
+      }
+    } catch (error) {
+      setAuthMessage(error?.message || 'We could not complete that request. Please try again.');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const signOut = async () => {
+    if (!supabase) return;
+    const { error } = await supabase.auth.signOut();
+    if (error) setAuthMessage(error.message);
+    else {
+      setSession(null);
+      setAuthMessage('You have signed out. Your current guest workspace remains available.');
+    }
+  };
+
+  const openAuth = (mode = 'signin') => {
+    setAuthMode(mode);
+    setAuthMessage('');
+    setAuthPassword('');
+    setAuthOpen(true);
+  };
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mode, setMode] = useState('prompt');
   const [generated, setGenerated] = useState(false);
@@ -997,13 +1127,17 @@ function App() {
       <div className="sidebar-bottom">
         <div className="help-card"><div className="help-icon"><Lightbulb size={17}/></div><strong>A little inspiration</strong><p>Small ideas can grow into wonderful learning adventures.</p></div>
         <button className="nav-item" onClick={() => go('settings')}><Settings size={18}/> Settings</button>
-        <div className="profile-row"><div className="avatar">ML</div><div><strong>Guest Creator</strong><span>Exploring the studio</span></div><span className="guest-pill">GUEST</span></div>
+        <button className="profile-row ml-account-trigger" onClick={() => session ? go('settings') : openAuth('signin')} type="button">
+          <div className="avatar">{session?.user?.email?.slice(0, 1)?.toUpperCase() || 'ML'}</div>
+          <div><strong>{session?.user?.email || 'Guest Creator'}</strong><span>{session ? 'Signed in' : 'Guest workspace'}</span></div>
+          <span className="guest-pill">{session ? 'ACCOUNT' : 'GUEST'}</span>
+        </button>
       </div>
     </aside>
   );
 
   const Header = () => (
-    <header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu/></button><div className="breadcrumb">MiniLearners <ChevronRight size={14}/> <span>{page === 'dashboard' ? 'Dashboard' : page === 'projects' ? 'My Projects' : page === 'settings' ? 'Settings' : studioTitle}</span></div><div className="topbar-right"><span className="guest-label">Guest workspace</span><div className="avatar small">ML</div></div></header>
+    <header className="topbar"><button className="mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu/></button><div className="breadcrumb">MiniLearners <ChevronRight size={14}/> <span>{page === 'dashboard' ? 'Dashboard' : page === 'projects' ? 'My Projects' : page === 'settings' ? 'Settings' : studioTitle}</span></div><div className="topbar-right"><button className="guest-label ml-header-account" onClick={() => session ? go('settings') : openAuth('signin')}>{session ? 'My account' : 'Guest workspace'}</button><div className="avatar small">{session?.user?.email?.slice(0, 1)?.toUpperCase() || 'ML'}</div></div></header>
   );
 
   const Dashboard = () => (
@@ -1245,11 +1379,17 @@ function App() {
         <section className="settings-content panel">
           <div className="settings-content-heading"><div><div className="eyebrow muted">WORKSPACE PREFERENCES</div><h2>{active.title}</h2><p>{active.subtitle}</p></div></div>
           {settingsSection === 'account' && <div className="settings-section-body">
-            <div className="settings-profile-card"><div className="settings-avatar">ML</div><div><strong>Guest Creator</strong><span>Guest access · No account connected</span></div><span className="settings-status">GUEST</span></div>
-            <div className="settings-info-box"><strong>Your creative space is ready to explore.</strong><p>Create an account when registration becomes available to save projects, sync preferences across devices and manage purchases.</p></div>
-            <div className="settings-detail-row"><span>Profile details</span><strong>Available after registration</strong></div>
-            <div className="settings-detail-row"><span>Email and password</span><strong>Not connected</strong></div>
-            <div className="settings-detail-row"><span>Account deletion</span><strong>No account to delete</strong></div>
+            <div className="settings-profile-card"><div className="settings-avatar">{session?.user?.email?.slice(0, 1)?.toUpperCase() || 'ML'}</div><div><strong>{session?.user?.email || 'Guest Creator'}</strong><span>{session ? 'Signed in with email' : 'Guest access · No account connected'}</span></div><span className="settings-status">{session ? 'ACTIVE' : 'GUEST'}</span></div>
+            {!supabase && <div className="settings-info-box"><strong>Account access needs configuration</strong><p>Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your Netlify environment variables, then redeploy. Guest access will continue to work in the meantime.</p></div>}
+            {session ? <>
+              <div className="settings-info-box"><strong>You are signed in.</strong><p>Your account session is active on this device. Project saving, purchase activation and cross-device sync are separate features and are not enabled by this sign-in update.</p></div>
+              <div className="settings-detail-row"><span>Email address</span><strong>{session.user.email}</strong></div>
+              <div className="settings-detail-row"><span>Email verification</span><strong>{session.user.email_confirmed_at ? 'Verified' : 'Pending'}</strong></div>
+              <button className="secondary-btn ml-auth-inline-btn" onClick={signOut} type="button">Sign out</button>
+            </> : <>
+              <div className="settings-info-box"><strong>Your creative space is ready to explore.</strong><p>Create an account or sign in to establish your MiniLearners identity. Guest access remains available. Saving projects and purchase management are not connected yet.</p></div>
+              <div className="ml-account-actions"><button className="primary-btn" onClick={() => openAuth('signup')} type="button">Create account <ArrowRight size={15}/></button><button className="secondary-btn" onClick={() => openAuth('signin')} type="button">Sign in</button></div>
+            </>}
           </div>}
           {settingsSection === 'language' && <div className="settings-section-body">
             <p className="settings-intro">Choose the language used across the MiniLearners interface. This is separate from the language of an individual storybook or worksheet.</p>
@@ -1275,7 +1415,7 @@ function App() {
             <div className="settings-info-box"><strong>Your AI account stays yours.</strong><p>MiniLearners prepares prompts. It does not connect to your AI account, collect API keys or passwords, or charge AI usage fees.</p></div>
           </div>}
           {settingsSection === 'plan' && <div className="settings-section-body">
-            <div className="settings-plan-card"><div><span className="eyebrow">CURRENT ACCESS</span><h3>Guest Preview</h3><p>Explore the creative workspace. Account registration and trial activation will be available in a later release.</p></div><span className="settings-plan-icon"><Sprout size={26}/></span></div>
+            <div className="settings-plan-card"><div><span className="eyebrow">CURRENT ACCESS</span><h3>Guest Preview</h3><p>Explore the creative workspace. Create an account or continue as a guest.</p></div><span className="settings-plan-icon"><Sprout size={26}/></span></div>
             <div className="settings-subheading">Full Access includes</div><div className="settings-benefit-list"><span>✓ Storybook Studio</span><span>✓ Worksheet Studio</span><span>✓ Unlimited prompt packages</span><span>✓ Projects and saved prompts</span><span>✓ Access across your devices</span></div>
             <div className="settings-info-box"><strong>One-time purchase. No subscription.</strong><p>Indonesia and Malaysia customers will use Lynk.id. Other international customers will use Gumroad. Prices will be shown on the relevant storefront, not inside the app.</p></div>
             <div className="settings-storefronts">
@@ -1287,8 +1427,8 @@ function App() {
           </div>}
           {settingsSection === 'privacy' && <div className="settings-section-body">
             <p className="settings-intro">Your creative work and account details deserve careful handling.</p>
-            <div className="settings-security-list"><div><strong>Sign-in security</strong><span>Password recovery and verified email will be available with accounts.</span></div><div><strong>Active sessions</strong><span>Device and session management requires a registered account.</span></div><div><strong>Your data</strong><span>Data export and account deletion controls will be available in your account.</span></div><div><strong>Project recovery</strong><span>Recoverable project backups are planned for a 30-day retention period.</span></div></div>
-            <div className="settings-info-box"><strong>Privacy by design</strong><p>MiniLearners does not ask for external AI passwords or API keys. Account and data controls will be enabled as the secure account system is implemented.</p></div>
+            <div className="settings-security-list"><div><strong>Sign-in security</strong><span>Email confirmation and password recovery are handled through the configured authentication provider.</span></div><div><strong>Active sessions</strong><span>Device and session management requires a registered account.</span></div><div><strong>Your data</strong><span>Data export and account deletion controls will be available in your account.</span></div><div><strong>Project recovery</strong><span>Recoverable project backups are planned for a 30-day retention period.</span></div></div>
+            <div className="settings-info-box"><strong>Privacy by design</strong><p>MiniLearners does not ask for external AI passwords or API keys. Sign-in uses Supabase Authentication. Project data controls and account deletion still need their own implementation.</p></div>
           </div>}
           {settingsSection === 'help' && <div className="settings-section-body">
             <p className="settings-intro">A little guidance when you need it. Start with the basics, then get back to creating.</p>
@@ -1343,7 +1483,31 @@ function App() {
 
   const SimplePage = ({ title, description, children }) => <div className="simple-page"><div className="eyebrow muted">YOUR CREATIVE SPACE</div><h1>{title}</h1><p>{description}</p>{children}</div>;
 
-  return <div className="app-shell"><Sidebar/>{mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)}/>}<main className="main-area"><Header/><div className="page-content">{page === 'dashboard' ? <Dashboard/> : page === 'storybook' ? <StorybookWorkflow form={form}/> : page === 'worksheet' ? Studio() : page === 'projects' ? <SimplePage title="My Projects" description="Your creative ideas, all in one place."><div className="panel empty-projects"><FolderOpen size={30}/><h3>Your saved projects will live here.</h3><p>Project saving and account sync are part of the next development stage. For now, you can create and copy prompts in either studio.</p><button className="primary-btn" onClick={() => openStudio('storybook')}>Create your first project <ArrowRight size={15}/></button></div></SimplePage> : <SettingsPage/>}</div><footer className="footer"><span>© 2026 MiniLearners Creator Studio</span><span>Made for little learners, and the big imaginations behind them. <Heart size={12}/></span></footer></main></div>;
+  return <div className="app-shell"><style>{authStyles}</style><Sidebar/>{mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)}/>}<main className="main-area"><Header/><div className="page-content">{page === 'dashboard' ? <Dashboard/> : page === 'storybook' ? <StorybookWorkflow form={form}/> : page === 'worksheet' ? Studio() : page === 'projects' ? <SimplePage title="My Projects" description="Your creative ideas, all in one place."><div className="panel empty-projects"><FolderOpen size={30}/><h3>Your saved projects will live here.</h3><p>Project saving and account sync are part of the next development stage. For now, you can create and copy prompts in either studio.</p><button className="primary-btn" onClick={() => openStudio('storybook')}>Create your first project <ArrowRight size={15}/></button></div></SimplePage> : <SettingsPage/>}</div><footer className="footer"><span>© 2026 MiniLearners Creator Studio</span><span>Made for little learners, and the big imaginations behind them. <Heart size={12}/></span></footer></main>
+    {authOpen && <div className="ml-auth-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setAuthOpen(false); }}>
+      <section className="ml-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="ml-auth-title">
+        <button className="ml-auth-close" type="button" aria-label="Close account dialog" onClick={() => setAuthOpen(false)}><X size={18}/></button>
+        <div className="ml-auth-brand"><span className="ml-auth-mark"><Sprout size={22}/></span><span>MINILEARNERS</span></div>
+        <div className="eyebrow muted">YOUR CREATIVE SPACE</div>
+        <h2 id="ml-auth-title">{authMode === 'signup' ? 'Create your account' : authMode === 'reset' ? 'Reset your password' : authMode === 'update' ? 'Choose a new password' : 'Welcome back'}</h2>
+        <p>{authMode === 'signup' ? 'Create an account to establish your MiniLearners sign-in.' : authMode === 'reset' ? 'We will email you a secure password-reset link if the address is registered.' : authMode === 'update' ? 'Choose a new password for your MiniLearners account.' : 'Sign in to your MiniLearners account, or keep exploring as a guest.'}</p>
+        <form className="ml-auth-form" onSubmit={submitAuth}>
+          <label>Email address<input type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} autoComplete="email" required placeholder="you@example.com"/></label>
+          {authMode !== 'reset' && <label>{authMode === 'update' ? 'New password' : 'Password'}<input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} minLength={8} required placeholder="At least 8 characters"/></label>}
+          {authMode === 'signin' && <button className="ml-auth-text-link" type="button" onClick={() => { setAuthMode('reset'); setAuthMessage(''); }}>Forgot password?</button>}
+          <button className="primary-btn ml-auth-submit" type="submit" disabled={authBusy || !supabase}>{authBusy ? 'Please wait…' : authMode === 'signup' ? 'Create account' : authMode === 'reset' ? 'Send reset link' : authMode === 'update' ? 'Update password' : 'Sign in'} <ArrowRight size={15}/></button>
+        </form>
+        {!supabase && <div className="ml-auth-notice" role="status">Authentication is not connected yet. Configure the two Supabase environment variables in Netlify to activate these forms. You can continue using the guest workspace.</div>}
+        {authMessage && <div className="ml-auth-message" role="status">{authMessage}</div>}
+        <div className="ml-auth-switch">
+           {authMode === 'signup' ? <>Already have an account? <button type="button" onClick={() => { setAuthMode('signin'); setAuthMessage(''); }}>Sign in</button></> :
+           authMode === 'reset' || authMode === 'update' ? <button type="button" onClick={() => { setAuthMode('signin'); setAuthMessage(''); }}>Back to sign in</button> :
+           <>New to MiniLearners? <button type="button" onClick={() => { setAuthMode('signup'); setAuthMessage(''); }}>Create an account</button></>}
+        </div>
+        <button className="ml-auth-guest" type="button" onClick={() => setAuthOpen(false)}>Continue as guest</button>
+      </section>
+    </div>}
+  </div>;
 }
 
 export default App;

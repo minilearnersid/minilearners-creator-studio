@@ -1166,7 +1166,17 @@ function App() {
     ? buildStorybookPrompt(form)
     : buildWorksheetPrompt(form);
 
-  const generatePrompt = () => { setGenerated(true); setCopied(false); };
+  const generatePrompt = () => {
+    // Package generation requires an authenticated MiniLearners account.
+    // Guests may still explore both studios and prepare their project briefs.
+    if (!session) {
+      openAuth('signup');
+      setAuthMessage('Create a free account or sign in to generate your first package. Your two free packages will be shared across both studios.');
+      return;
+    }
+    setGenerated(true);
+    setCopied(false);
+  };
   const copyPrompt = async () => {
     try { await navigator.clipboard.writeText(promptText); setCopied(true); }
     catch { setCopied(false); window.alert('Please select and copy the prompt manually.'); }
@@ -1558,7 +1568,7 @@ function App() {
         <div className="ml-auth-brand"><span className="ml-auth-mark"><Sprout size={22}/></span><span>MINILEARNERS</span></div>
         <div className="eyebrow muted">YOUR CREATIVE SPACE</div>
         <h2 id="ml-auth-title">{authMode === 'signup' ? 'Create your account' : authMode === 'reset' ? 'Reset your password' : authMode === 'update' ? 'Choose a new password' : 'Welcome back'}</h2>
-        <p>{authMode === 'signup' ? 'Create an account to establish your MiniLearners sign-in.' : authMode === 'reset' ? 'We will email you a secure password-reset link if the address is registered.' : authMode === 'update' ? 'Choose a new password for your MiniLearners account.' : 'Sign in to your MiniLearners account, or keep exploring as a guest.'}</p>
+        <p>{authMode === 'signup' ? 'Create a free account to generate your first package. Your two free packages are shared between Storybook Studio and Worksheet Studio.' : authMode === 'reset' ? 'We will email you a secure password-reset link if the address is registered.' : authMode === 'update' ? 'Choose a new password for your MiniLearners account.' : 'Sign in to your MiniLearners account to continue creating. Your package allowance is linked to your account.'}</p>
         <form className="ml-auth-form" onSubmit={submitAuth}>
           {authMode === 'signup' && <label>Username<input type="text" value={authUsername} onChange={(event) => setAuthUsername(event.target.value)} autoComplete="username" minLength={3} maxLength={30} pattern="[A-Za-z0-9_]{3,30}" required placeholder="Choose a username"/><small>3–30 characters. Letters, numbers, and underscores only.</small></label>}
           <label>Email address<input type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} autoComplete="email" required placeholder="you@example.com"/></label>
@@ -1573,7 +1583,7 @@ function App() {
            authMode === 'reset' || authMode === 'update' ? <button type="button" onClick={() => { setAuthMode('signin'); setAuthMessage(''); }}>Back to sign in</button> :
            <>New to MiniLearners? <button type="button" onClick={() => { setAuthMode('signup'); setAuthMessage(''); }}>Create an account</button></>}
         </div>
-        <button className="ml-auth-guest" type="button" onClick={() => setAuthOpen(false)}>Continue as guest</button>
+        <button className="ml-auth-guest" type="button" onClick={() => setAuthOpen(false)}>Continue exploring as guest</button>
       </section>
     </div>}
   </div>;

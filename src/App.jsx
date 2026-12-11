@@ -933,7 +933,7 @@ const authStyles = `
 .ml-auth-switch button{border:0;background:none;color:#5e7852;font:inherit;font-weight:750;cursor:pointer;padding:0 2px}
 .ml-auth-guest{display:block;margin:15px auto 0;border:0;background:none;color:#7a827b;font-size:12px;cursor:pointer}
 .ml-auth-notice,.ml-auth-message{font-size:12px;line-height:1.55;padding:11px 13px;border-radius:10px;margin-top:14px;background:#f3f0e8;color:#665f4f}
-.ml-auth-message{background:#edf3e9;color:#435d3c}
+.ml-auth-message{background:#edf3e9;color:#435d3c}.ml-trial-status{margin-top:12px;font-size:12px;line-height:1.5;color:#65735f}.ml-generation-message{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f3f0e8;color:#5f604e;font-size:12px;line-height:1.5}
 @media(max-width:520px){.ml-auth-dialog{padding:28px 22px;border-radius:18px}.ml-auth-dialog h2{font-size:26px}}
 `;
 
@@ -941,6 +941,9 @@ function App() {
   const [session, setSession] = useState(null);
   const [accountProfile, setAccountProfile] = useState(null);
   const [accountEntitlement, setAccountEntitlement] = useState(null);
+  const [trialUsage, setTrialUsage] = useState(null);
+  const [trialBusy, setTrialBusy] = useState(false);
+  const [generationMessage, setGenerationMessage] = useState('');
   const [accountDataLoading, setAccountDataLoading] = useState(false);
   const [accountDataError, setAccountDataError] = useState('');
   const [authOpen, setAuthOpen] = useState(false);
@@ -983,6 +986,7 @@ function App() {
     if (!supabase || !userId) {
       setAccountProfile(null);
       setAccountEntitlement(null);
+      setTrialUsage(null);
       setAccountDataError('');
       setAccountDataLoading(false);
       return undefined;
@@ -994,7 +998,7 @@ function App() {
 
     const loadAccountData = async () => {
       try {
-        const [profileResult, entitlementResult] = await Promise.all([
+        const [profileResult, entitlementResult, trialResult] = await Promise.all([
           supabase
             .from('profiles')
             .select('full_name, username')
@@ -1005,15 +1009,22 @@ function App() {
             .select('access_level, status')
             .eq('user_id', userId)
             .limit(1)
+            .maybeSingle(),
+          supabase
+            .from('trial_usage')
+            .select('packages_used, updated_at')
+            .eq('user_id', userId)
             .maybeSingle()
         ]);
 
         if (!active) return;
         if (profileResult.error) throw profileResult.error;
         if (entitlementResult.error) throw entitlementResult.error;
+        if (trialResult.error) throw trialResult.error;
 
         setAccountProfile(profileResult.data || null);
         setAccountEntitlement(entitlementResult.data || null);
+        setTrialUsage(trialResult.data || { packages_used: 0 });
       } catch (error) {
         if (!active) return;
         setAccountDataError(error?.message || 'We could not load your account details. Please refresh and try again.');
@@ -1093,6 +1104,57 @@ function App() {
     setAuthOpen(true);
   };
 
+  const consumeTrialPackage = async () => {
+    if (!session) {
+      openAuth('signup');
+      setAuthMessage('Create a free account or sign in to generate a package. Your two free packages are shared across Storybook and Worksheet Studio.');
+      return false;
+    }
+    if (!supabase) {
+      setGenerationMessage('Account access is not configured. Please try again after Supabase is connected.');
+      return false;
+    }
+    if (trialBusy) return false;
+
+    setTrialBusy(true);
+    setGenerationMessage('');
+    try {
+      const { data, error } = await supabase.rpc('consume_trial_package');
+      if (error) throw error;
+
+      if (!data || data.allowed !== true) {
+        if (data?.reason === 'trial_exhausted') {
+          setTrialUsage(current => ({ ...(current || {}), packages_used: 2 }));
+          setGenerationMessage('You have used both free packages. Visit Settings → Plan & Purchases to learn about Full Access.');
+        } else if (data?.reason === 'inactive_entitlement') {
+          setGenerationMessage('Your account access is not active. Please contact support before generating another package.');
+        } else if (data?.reason === 'not_authenticated') {
+          openAuth('signin');
+          setAuthMessage('Please sign in again to generate a package.');
+        } else {
+          setGenerationMessage(data?.message || 'We could not verify your package allowance. Please try again.');
+        }
+        return false;
+      }
+
+      if (data.unlimited !== true) {
+        setTrialUsage(current => ({
+          ...(current || {}),
+          packages_used: Number(data.packages_used ?? ((current?.packages_used || 0) + 1))
+        }));
+        setGenerationMessage(`${Number(data.packages_remaining ?? 0)} free package${Number(data.packages_remaining ?? 0) === 1 ? '' : 's'} remaining across both studios.`);
+      } else {
+        setGenerationMessage('Full Access is active. You can create unlimited packages.');
+      }
+      return true;
+    } catch (error) {
+      setGenerationMessage(`We couldn't verify or use your free package. ${error?.message || 'Please try again.'}`);
+      return false;
+    } finally {
+      setTrialBusy(false);
+    }
+  };
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mode, setMode] = useState('prompt');
   const [generated, setGenerated] = useState(false);
@@ -1166,14 +1228,22 @@ function App() {
     ? buildStorybookPrompt(form)
     : buildWorksheetPrompt(form);
 
-  const generatePrompt = () => {
-    // Package generation requires an authenticated MiniLearners account.
-    // Guests may still explore both studios and prepare their project briefs.
-    if (!session) {
-      openAuth('signup');
-      setAuthMessage('Create a free account or sign in to generate your first package. Your two free packages will be shared across both studios.');
-      return;
-    }
+  const isFullAccess = String(accountEntitlement?.access_level || '').toLowerCase() === 'full_access'
+    && String(accountEntitlement?.status || '').toLowerCase() === 'active';
+  const freePackagesRemaining = Math.max(0, 2 - Number(trialUsage?.packages_used || 0));
+  const trialStatusText = !session
+    ? 'Sign in to use your 2 free packages'
+    : accountDataLoading
+      ? 'Checking your free package balance…'
+      : accountDataError
+        ? 'Unable to load your package balance. Generation will verify it securely.'
+        : isFullAccess
+          ? 'Full Access · Unlimited packages'
+          : `${freePackagesRemaining} of 2 free packages remaining · shared across both studios`;
+
+  const generatePrompt = async () => {
+    const allowed = await consumeTrialPackage();
+    if (!allowed) return;
     setGenerated(true);
     setCopied(false);
   };
@@ -1425,7 +1495,7 @@ function App() {
             <label className="field"><span>Paper size</span><select value={form.paperSize} onChange={e => update('paperSize', e.target.value)}><option>A4 portrait</option><option>A4 landscape</option><option>A5 portrait</option><option>US Letter portrait</option><option>US Letter landscape</option></select></label>
             <label className="field full"><span>Visual theme or art direction</span><input value={form.worksheetStyle} onChange={e => update('worksheetStyle', e.target.value)} placeholder="e.g. Soft pastel farm illustrations, clean white background"/></label>
           </div>
-        </>}<div className="builder-footer"><span><Lightbulb size={15}/> You can refine the prompt before using it.</span><button className="primary-btn" onClick={generatePrompt}>{isStory ? "Generate prompt" : "Quick Create"} <Sparkles size={15}/></button></div></section><aside className="panel output-panel"><div className="output-top"><div className="eyebrow muted">YOUR PROMPT</div><div className="output-status"><span className="status-dot"/> READY WHEN YOU ARE</div></div>{generated ? <><div className="output-ready"><Check size={17}/> Your prompt is ready</div><p className="output-description">{isStory ? "Copy this structured brief and paste it into your preferred AI tool." : "Your six-stage worksheet production prompt is ready. Copy it into your preferred AI tool to generate the complete package."}</p><pre className="prompt-preview">{promptText}</pre><button className="primary-btn copy-btn" onClick={copyPrompt}>{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? 'Copied!' : 'Copy full prompt'}</button></> : <div className="empty-output"><div className="empty-icon"><FileText size={26}/></div><h3>Your prompt will appear here</h3><p>Complete the brief, then select {isStory ? 'Generate prompt' : 'Quick Create'}. We'll prepare a structured production prompt for you.</p><div className="output-hint"><Sparkles size={15}/> Thoughtfully structured for better results</div></div>}</aside></div>}{!isStory && <WorksheetPackageReview/>}
+        </>}<div className="builder-footer"><span><Lightbulb size={15}/> You can refine the prompt before using it.</span><button className="primary-btn" onClick={generatePrompt} disabled={trialBusy || accountDataLoading}>{trialBusy ? 'Checking package…' : (isStory ? 'Generate prompt' : 'Quick Create')} <Sparkles size={15}/></button></div><div className="ml-trial-status">{trialStatusText}</div>{generationMessage && <div className="ml-generation-message" role="status">{generationMessage}</div>}</section><aside className="panel output-panel"><div className="output-top"><div className="eyebrow muted">YOUR PROMPT</div><div className="output-status"><span className="status-dot"/> READY WHEN YOU ARE</div></div>{generated ? <><div className="output-ready"><Check size={17}/> Your prompt is ready</div><p className="output-description">{isStory ? "Copy this structured brief and paste it into your preferred AI tool." : "Your six-stage worksheet production prompt is ready. Copy it into your preferred AI tool to generate the complete package."}</p><pre className="prompt-preview">{promptText}</pre><button className="primary-btn copy-btn" onClick={copyPrompt}>{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? 'Copied!' : 'Copy full prompt'}</button></> : <div className="empty-output"><div className="empty-icon"><FileText size={26}/></div><h3>Your prompt will appear here</h3><p>Complete the brief, then select {isStory ? 'Generate prompt' : 'Quick Create'}. We'll prepare a structured production prompt for you.</p><div className="output-hint"><Sparkles size={15}/> Thoughtfully structured for better results</div></div>}</aside></div>}{!isStory && <WorksheetPackageReview/>}
     </>
   );
 
@@ -1493,6 +1563,7 @@ function App() {
             <div className="settings-plan-card"><div><span className="eyebrow">CURRENT ACCESS</span><h3>{!session ? 'Guest Preview' : accountDataLoading ? 'Checking access…' : accountEntitlement ? (accountEntitlement.access_level || 'Account Access').split(/[_-]+/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ') : 'Account Registered'}</h3><p>{!session ? 'Explore the creative workspace as a guest. Create an account or sign in to view your account access.' : accountDataLoading ? 'We are checking the access entitlement linked to your account.' : accountEntitlement ? `Your ${String(accountEntitlement.access_level || 'account').replace(/[_-]+/g, ' ')} entitlement is ${String(accountEntitlement.status || 'unavailable').toLowerCase()}.` : 'Your account is signed in, but no entitlement record was returned. Please contact support if you expected an access plan to appear.'}</p></div><span className="settings-plan-icon"><Sprout size={26}/></span></div>
             {session && accountDataError && <div className="settings-info-box"><strong>We could not verify your access.</strong><p>{accountDataError}</p></div>}
             {session && accountEntitlement && <div className="settings-detail-row"><span>Entitlement status</span><strong>{String(accountEntitlement.status || 'Unknown').toUpperCase()}</strong></div>}
+            {session && !isFullAccess && trialUsage && <div className="settings-detail-row"><span>Free packages remaining</span><strong>{freePackagesRemaining} of 2</strong></div>}
             <div className="settings-subheading">Full Access includes</div><div className="settings-benefit-list"><span>✓ Storybook Studio</span><span>✓ Worksheet Studio</span><span>✓ Unlimited prompt packages</span><span>✓ Projects and saved prompts</span><span>✓ Access across your devices</span></div>
             <div className="settings-info-box"><strong>One-time purchase. No subscription.</strong><p>Indonesia and Malaysia customers will use Lynk.id. Other international customers will use Gumroad. Prices will be shown on the relevant storefront, not inside the app.</p></div>
             <div className="settings-storefronts">
@@ -1561,7 +1632,7 @@ function App() {
 
   const SimplePage = ({ title, description, children }) => <div className="simple-page"><div className="eyebrow muted">YOUR CREATIVE SPACE</div><h1>{title}</h1><p>{description}</p>{children}</div>;
 
-  return <div className="app-shell"><style>{authStyles}</style><Sidebar/>{mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)}/>}<main className="main-area"><Header/><div className="page-content">{page === 'dashboard' ? <Dashboard/> : page === 'storybook' ? <StorybookWorkflow form={form}/> : page === 'worksheet' ? Studio() : page === 'projects' ? <SimplePage title="My Projects" description="Your creative ideas, all in one place."><div className="panel empty-projects"><FolderOpen size={30}/><h3>Your saved projects will live here.</h3><p>Project saving and account sync are part of the next development stage. For now, you can create and copy prompts in either studio.</p><button className="primary-btn" onClick={() => openStudio('storybook')}>Create your first project <ArrowRight size={15}/></button></div></SimplePage> : <SettingsPage/>}</div><footer className="footer"><span>© 2026 MiniLearners Creator Studio</span><span>Made for little learners, and the big imaginations behind them. <Heart size={12}/></span></footer></main>
+  return <div className="app-shell"><style>{authStyles}</style><Sidebar/>{mobileOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileOpen(false)}/>}<main className="main-area"><Header/><div className="page-content">{page === 'dashboard' ? <Dashboard/> : page === 'storybook' ? <StorybookWorkflow form={form} onGenerate={consumeTrialPackage} trialBusy={trialBusy} trialStatusText={trialStatusText} generationMessage={generationMessage}/> : page === 'worksheet' ? Studio() : page === 'projects' ? <SimplePage title="My Projects" description="Your creative ideas, all in one place."><div className="panel empty-projects"><FolderOpen size={30}/><h3>Your saved projects will live here.</h3><p>Project saving and account sync are part of the next development stage. For now, you can create and copy prompts in either studio.</p><button className="primary-btn" onClick={() => openStudio('storybook')}>Create your first project <ArrowRight size={15}/></button></div></SimplePage> : <SettingsPage/>}</div><footer className="footer"><span>© 2026 MiniLearners Creator Studio</span><span>Made for little learners, and the big imaginations behind them. <Heart size={12}/></span></footer></main>
     {authOpen && <div className="ml-auth-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setAuthOpen(false); }}>
       <section className="ml-auth-dialog" role="dialog" aria-modal="true" aria-labelledby="ml-auth-title">
         <button className="ml-auth-close" type="button" aria-label="Close account dialog" onClick={() => setAuthOpen(false)}><X size={18}/></button>

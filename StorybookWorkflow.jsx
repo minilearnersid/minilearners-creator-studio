@@ -35,15 +35,32 @@ function Section({ number, title, subtitle, children, open = false }) {
 }
 export default function StorybookWorkflow({ onGenerate, trialBusy = false, trialStatusText = '', generationMessage = '' }) {
   const [form, setForm] = useState(() => { try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY + '-brief') || '{}'); return { ...defaults, ...saved, pageNumbering: saved.pageNumbering === 'No page numbers' ? 'No page numbers' : 'Automatic numbering', pageNumberPosition: saved.pageNumberPosition || 'Bottom right' }; } catch { return defaults; } });
-  const [quickPrompt, setQuickPrompt] = useState('');
-  const [quickResult, setQuickResult] = useState('');
+  const [quickPrompt, setQuickPrompt] = useState(() => { try { return localStorage.getItem(STORAGE_KEY + '-quick-prompt') || ''; } catch { return ''; } });
+  const [quickResult, setQuickResult] = useState(() => { try { return localStorage.getItem(STORAGE_KEY + '-quick-result') || ''; } catch { return ''; } });
   const [copied, setCopied] = useState(false);
   const [showBrief, setShowBrief] = useState(true);
-  useEffect(() => { try { localStorage.setItem(STORAGE_KEY + '-brief', JSON.stringify(form)); } catch {} }, [form]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY + '-brief', JSON.stringify(form));
+      localStorage.setItem(STORAGE_KEY + '-quick-prompt', quickPrompt);
+      localStorage.setItem(STORAGE_KEY + '-quick-result', quickResult);
+    } catch {}
+  }, [form, quickPrompt, quickResult]);
   const update = (key, value) => setForm(prev => ({ ...prev, [key]: value }));
   const everythingPrompt = `${quickCreateInstruction}\n\n${buildBrief(form)}\n\nCreate the complete six-stage production package in sequence: Stage 1 concept and titles; Stage 2 story architecture and Character Bible; Stage 3 exact page-by-page manuscript; Stage 4 storyboard repeating manuscript text verbatim; Stage 5 separate cover plus exactly one prompt per interior page; Stage 6 final continuity and quality-control audit. Use each stage's approved decisions as the source of truth for the next. Preserve supplied names and details exactly. Clearly label assumptions. Keep the cover separate from the requested interior page count. Do not put unrequested text inside illustrations.`;
   const copy = async text => { try { await navigator.clipboard.writeText(text); setCopied(true); window.setTimeout(() => setCopied(false), 1500); } catch { window.alert('Please select the text and copy it manually.'); } };
-  const reset = () => { if (window.confirm('Start a new Storybook project? This clears the saved brief in this browser.')) { setForm(defaults); setQuickPrompt(''); setQuickResult(''); localStorage.removeItem(STORAGE_KEY + '-brief'); localStorage.removeItem(STORAGE_KEY + '-outputs'); localStorage.removeItem(STORAGE_KEY + '-approved'); } };
+  const reset = () => {
+    if (window.confirm('Start a new Storybook project? This clears the saved brief, prepared prompt and pasted response in this browser.')) {
+      setForm(defaults);
+      setQuickPrompt('');
+      setQuickResult('');
+      localStorage.removeItem(STORAGE_KEY + '-brief');
+      localStorage.removeItem(STORAGE_KEY + '-quick-prompt');
+      localStorage.removeItem(STORAGE_KEY + '-quick-result');
+      localStorage.removeItem(STORAGE_KEY + '-outputs');
+      localStorage.removeItem(STORAGE_KEY + '-approved');
+    }
+  };
   const field = (key, label, options, placeholder, multiline, hint) => <Field key={key} label={label} value={form[key]} onChange={v => update(key, v)} options={options} placeholder={placeholder} multiline={multiline} hint={hint}/>;
   return <div className="ml-storybook-v22">
     <div className="ml-v22-intro"><div><div className="ml-v22-eyebrow">STORYBOOK CREATION</div><h2>Let's make a storybook.</h2><p>Build your complete storybook package from one project brief.</p></div><button className="ml-v22-plain" onClick={reset}>New project</button></div>
@@ -110,6 +127,6 @@ export default function StorybookWorkflow({ onGenerate, trialBusy = false, trial
         <div className="ml-brief-save"><CheckCircle2 size={16}/> Your project brief saves automatically in this browser. You can update it any time before preparing your complete storybook prompt.</div>
       </div>}
     </section>
-    <section className="ml-quick-card"><div className="ml-stage-heading"><div className="ml-stage-number"><Sparkles size={18}/></div><div><div className="ml-v22-eyebrow">QUICK CREATE</div><h3>Your complete storybook package</h3><p>Prepare one complete instruction for your preferred AI tool. Built-in AI generation will be added in a later phase.</p></div></div><div className="ml-stage-actions"><button className="ml-primary" disabled={trialBusy} onClick={async () => { if (onGenerate && !(await onGenerate())) return; setQuickPrompt(everythingPrompt); setCopied(false); }}><WandSparkles size={15}/> {trialBusy ? 'Checking package…' : 'Prepare complete prompt'}</button>{quickPrompt && <button className="ml-secondary" onClick={() => copy(quickPrompt)}><Copy size={14}/> Copy prompt</button>}</div>{trialStatusText && <div className="ml-trial-status">{trialStatusText}</div>}{generationMessage && <div className="ml-generation-message" role="status">{generationMessage}</div>}{quickPrompt && <><textarea className="ml-output-text prompt" readOnly value={quickPrompt}/><label className="ml-field ml-quick-result"><span>Paste the complete AI response here</span><textarea className="ml-output-text result" value={quickResult} onChange={e => setQuickResult(e.target.value)} placeholder="Paste the complete storybook package here for review..."/></label><div className="ml-quick-note">Quick Create reduces the workflow to one prompt and one response transfer for now. It does not yet generate content inside the app.</div></>}</section>
+    <section className="ml-quick-card"><div className="ml-stage-heading"><div className="ml-stage-number"><Sparkles size={18}/></div><div><div className="ml-v22-eyebrow">QUICK CREATE</div><h3>Your complete storybook package</h3><p>Prepare one complete instruction for your preferred AI tool. Built-in AI generation will be added in a later phase.</p></div></div><div className="ml-stage-actions"><button className="ml-primary" disabled={trialBusy || Boolean(quickPrompt)} onClick={async () => { if (quickPrompt || (onGenerate && !(await onGenerate()))) return; setQuickPrompt(everythingPrompt); setCopied(false); }}><WandSparkles size={15}/> {quickPrompt ? 'Prompt prepared' : trialBusy ? 'Checking package…' : 'Prepare complete prompt'}</button>{quickPrompt && <button className="ml-secondary" onClick={() => copy(quickPrompt)}><Copy size={14}/> Copy prompt</button>}</div>{trialStatusText && <div className="ml-trial-status">{trialStatusText}</div>}{generationMessage && <div className="ml-generation-message" role="status">{generationMessage}</div>}{quickPrompt && <><textarea className="ml-output-text prompt" readOnly value={quickPrompt}/><label className="ml-field ml-quick-result"><span>Paste the complete AI response here</span><textarea className="ml-output-text result" value={quickResult} onChange={e => setQuickResult(e.target.value)} placeholder="Paste the complete storybook package here for review..."/></label><div className="ml-quick-note">Quick Create reduces the workflow to one prompt and one response transfer for now. It does not yet generate content inside the app.</div></>}</section>
   </div>;
 }

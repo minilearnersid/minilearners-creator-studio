@@ -1158,6 +1158,8 @@ function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mode, setMode] = useState('prompt');
   const [generated, setGenerated] = useState(false);
+  const [generatedPromptText, setGeneratedPromptText] = useState('');
+  const [worksheetReviewReset, setWorksheetReviewReset] = useState(0);
   const [copied, setCopied] = useState(false);
   const [randomIdea, setRandomIdea] = useState(null);
   const [selectedLibraryIdea, setSelectedLibraryIdea] = useState('');
@@ -1210,18 +1212,53 @@ function App() {
   const isStory = page === 'storybook';
   const studioTitle = isStory ? 'Storybook Studio' : 'Worksheet Studio';
   const update = (key, value) => setForm(current => ({ ...current, [key]: value }));
-  const openStudio = (which) => { setPage(which); setMode('prompt'); setGenerated(false); setMobileOpen(false); };
+  const openStudio = (which) => { setPage(which); setMode('prompt'); setMobileOpen(false); };
   const go = (destination) => { setPage(destination); setMobileOpen(false); };
   const useWorksheetIdea = (idea) => {
     setSelectedLibraryIdea(idea.id);
     setForm(current => ({ ...current, title: idea.title, age: idea.age, subject: idea.subject, activity: idea.activity, objective: idea.objective, difficulty: idea.difficulty, worksheetPages: idea.pages, paperSize: idea.paper }));
     setRandomIdea(idea);
-    setGenerated(false);
   };
   const suggestRandomWorksheetIdea = () => {
     const available = worksheetPromptLibrary.filter(idea => idea.id !== randomIdea?.id);
     const next = available[Math.floor(Math.random() * available.length)];
     setRandomIdea(next);
+  };
+
+  const startNewWorksheetProject = () => {
+    setForm(current => ({
+      ...current,
+      title: '',
+      age: '3–5 years',
+      subject: '',
+      subjectCategory: 'Early Learning',
+      customSubjectCategory: '',
+      customActivity: '',
+      customAgeRange: '',
+      worksheetTheme: '',
+      customWorksheetTheme: '',
+      worksheetIllustrationStyle: 'Cute clean cartoon',
+      worksheetColourPalette: 'Automatic Palette',
+      customWorksheetColours: '',
+      worksheetDecorationLevel: 'Balanced, attractive but uncluttered',
+      worksheetLanguage: 'English',
+      customWorksheetLanguage: '',
+      activity: 'Tracing',
+      objective: '',
+      difficulty: 'Beginner',
+      worksheetPages: 'Automatic',
+      worksheetCustomPages: '',
+      worksheetIncludeCover: false,
+      paperSize: 'A4 portrait',
+      worksheetStyle: 'Cheerful, child-friendly and uncluttered'
+    }));
+    setGenerated(false);
+    setGeneratedPromptText('');
+    setCopied(false);
+    setRandomIdea(null);
+    setSelectedLibraryIdea('');
+    setMode('prompt');
+    setWorksheetReviewReset(value => value + 1);
   };
 
   const promptText = isStory
@@ -1244,11 +1281,12 @@ function App() {
   const generatePrompt = async () => {
     const allowed = await consumeTrialPackage();
     if (!allowed) return;
+    setGeneratedPromptText(promptText);
     setGenerated(true);
     setCopied(false);
   };
   const copyPrompt = async () => {
-    try { await navigator.clipboard.writeText(promptText); setCopied(true); }
+    try { await navigator.clipboard.writeText(generatedPromptText || promptText); setCopied(true); }
     catch { setCopied(false); window.alert('Please select and copy the prompt manually.'); }
   };
 
@@ -1298,8 +1336,8 @@ function App() {
 
   const Studio = () => (
     <>
-      <div className="studio-page-intro"><div className="eyebrow muted">CREATE SOMETHING WONDERFUL</div><h1>{studioTitle}</h1><p>{isStory ? 'Turn a little idea into a story worth remembering.' : 'Make playful, purposeful activities that help little minds grow.'}</p></div>
-      <div className="mode-switch"><button className={mode === 'prompt' ? 'selected' : ''} onClick={() => {setMode('prompt');setGenerated(false)}}><WandSparkles size={16}/> Prompt Builder <span className="mode-tag">START HERE</span></button><button className={mode === 'ai' ? 'selected' : ''} onClick={() => {setMode('ai');setGenerated(false)}}><Sparkles size={16}/> AI Creator <span className="soon-tag">COMING NEXT</span></button></div>
+      <div className="studio-page-intro"><div className="eyebrow muted">CREATE SOMETHING WONDERFUL</div><h1>{studioTitle}</h1><p>{isStory ? 'Turn a little idea into a story worth remembering.' : 'Make playful, purposeful activities that help little minds grow.'}</p>{!isStory && <button className="secondary-btn" type="button" onClick={startNewWorksheetProject}>New Project</button>}</div>
+      <div className="mode-switch"><button className={mode === 'prompt' ? 'selected' : ''} onClick={() => setMode('prompt')}><WandSparkles size={16}/> Prompt Builder <span className="mode-tag">START HERE</span></button><button className={mode === 'ai' ? 'selected' : ''} onClick={() => setMode('ai')}><Sparkles size={16}/> AI Creator <span className="soon-tag">COMING NEXT</span></button></div>
       {mode === 'ai' ? <div className="coming-panel"><div className="coming-icon"><Sparkles size={27}/></div><div className="eyebrow muted">IN DEVELOPMENT</div><h2>Your creative assistant is on its way.</h2><p>AI Creator will generate storybooks and worksheets directly inside your workspace. We're building the prompt foundation first so the results are structured, consistent and useful.</p><button className="secondary-btn" onClick={() => setMode('prompt')}>Explore Prompt Builder <ArrowRight size={15}/></button></div> : <div className={`builder-layout ${isStory ? "storybook-builder-layout" : "worksheet-builder-layout"}`}><section className="panel builder-panel"><div className="builder-heading"><div className={`builder-icon ${isStory ? 'sage' : 'gold'}`}>{isStory ? <BookOpen size={20}/> : <PencilRuler size={20}/>}</div><div><h2>Let's set the scene</h2><p>Tell us a little about what you want to create.</p></div></div>{isStory ? <div className="story-form-sections">
           <details className="form-section" open><summary><span className="section-number">01</span><span><strong>Story foundation</strong><small>The idea, world, characters and heart of the story</small></span></summary><div className="section-fields">
             <label className="field full"><span>Story idea or working title</span><input value={form.title} onChange={e => update('title', e.target.value)} placeholder="e.g. Finnie and the Missing Butterfly"/></label>
@@ -1495,7 +1533,7 @@ function App() {
             <label className="field"><span>Paper size</span><select value={form.paperSize} onChange={e => update('paperSize', e.target.value)}><option>A4 portrait</option><option>A4 landscape</option><option>A5 portrait</option><option>US Letter portrait</option><option>US Letter landscape</option></select></label>
             <label className="field full"><span>Visual theme or art direction</span><input value={form.worksheetStyle} onChange={e => update('worksheetStyle', e.target.value)} placeholder="e.g. Soft pastel farm illustrations, clean white background"/></label>
           </div>
-        </>}<div className="builder-footer"><span><Lightbulb size={15}/> You can refine the prompt before using it.</span><button className="primary-btn" onClick={generatePrompt} disabled={trialBusy || accountDataLoading}>{trialBusy ? 'Checking package…' : (isStory ? 'Generate prompt' : 'Quick Create')} <Sparkles size={15}/></button></div><div className="ml-trial-status">{trialStatusText}</div>{generationMessage && <div className="ml-generation-message" role="status">{generationMessage}</div>}</section><aside className="panel output-panel"><div className="output-top"><div className="eyebrow muted">YOUR PROMPT</div><div className="output-status"><span className="status-dot"/> READY WHEN YOU ARE</div></div>{generated ? <><div className="output-ready"><Check size={17}/> Your prompt is ready</div><p className="output-description">{isStory ? "Copy this structured brief and paste it into your preferred AI tool." : "Your six-stage worksheet production prompt is ready. Copy it into your preferred AI tool to generate the complete package."}</p><pre className="prompt-preview">{promptText}</pre><button className="primary-btn copy-btn" onClick={copyPrompt}>{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? 'Copied!' : 'Copy full prompt'}</button></> : <div className="empty-output"><div className="empty-icon"><FileText size={26}/></div><h3>Your prompt will appear here</h3><p>Complete the brief, then select {isStory ? 'Generate prompt' : 'Quick Create'}. We'll prepare a structured production prompt for you.</p><div className="output-hint"><Sparkles size={15}/> Thoughtfully structured for better results</div></div>}</aside></div>}{!isStory && <WorksheetPackageReview/>}
+        </>}<div className="builder-footer"><span><Lightbulb size={15}/> You can refine the prompt before using it.</span><button className="primary-btn" onClick={generatePrompt} disabled={trialBusy || accountDataLoading}>{trialBusy ? 'Checking package…' : (isStory ? 'Generate prompt' : 'Quick Create')} <Sparkles size={15}/></button></div><div className="ml-trial-status">{trialStatusText}</div>{generationMessage && <div className="ml-generation-message" role="status">{generationMessage}</div>}</section><aside className="panel output-panel"><div className="output-top"><div className="eyebrow muted">YOUR PROMPT</div><div className="output-status"><span className="status-dot"/> READY WHEN YOU ARE</div></div>{generated ? <><div className="output-ready"><Check size={17}/> Your prompt is ready</div><p className="output-description">{isStory ? "Copy this structured brief and paste it into your preferred AI tool." : "Your six-stage worksheet production prompt is ready. Copy it into your preferred AI tool to generate the complete package."}</p><pre className="prompt-preview">{(generatedPromptText || promptText)}</pre><button className="primary-btn copy-btn" onClick={copyPrompt}>{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? 'Copied!' : 'Copy full prompt'}</button></> : <div className="empty-output"><div className="empty-icon"><FileText size={26}/></div><h3>Your prompt will appear here</h3><p>Complete the brief, then select {isStory ? 'Generate prompt' : 'Quick Create'}. We'll prepare a structured production prompt for you.</p><div className="output-hint"><Sparkles size={15}/> Thoughtfully structured for better results</div></div>}</aside></div>}{!isStory && <WorksheetPackageReview resetSignal={worksheetReviewReset}/>}
     </>
   );
 

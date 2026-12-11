@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown, ClipboardCheck, Copy, FileText } from 'lucide-react';
 import './WorksheetPackageReview.css';
 
 const STORAGE_KEY = 'mlcs-worksheet-package-review-v1';
+const REVIEW_STORAGE_KEY = 'mlcs-worksheet-package-review-open-v1';
 const STAGE_TITLES = [
   'Worksheet Concept',
   'Learning Architecture',
@@ -84,10 +85,13 @@ function extractPagePrompts(stageText) {
   return cards.sort((a, b) => a.sort - b.sort);
 }
 
-export default function WorksheetPackageReview() {
+export default function WorksheetPackageReview({ resetSignal = 0 }) {
   const [source, setSource] = useState('');
-  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(() => {
+    try { return localStorage.getItem(REVIEW_STORAGE_KEY) === 'true'; } catch { return false; }
+  });
   const [copiedKey, setCopiedKey] = useState('');
+  const lastResetSignal = useRef(resetSignal);
   const sections = useMemo(() => splitPackage(source), [source]);
   const stageFourText = sections.find(s => s.number === 4)?.content || '';
   const pagePrompts = useMemo(() => extractPagePrompts(stageFourText), [stageFourText]);
@@ -98,6 +102,20 @@ export default function WorksheetPackageReview() {
   useEffect(() => {
     try { if (source) localStorage.setItem(STORAGE_KEY, source); else localStorage.removeItem(STORAGE_KEY); } catch {}
   }, [source]);
+  useEffect(() => {
+    try { localStorage.setItem(REVIEW_STORAGE_KEY, String(reviewOpen)); } catch {}
+  }, [reviewOpen]);
+  useEffect(() => {
+    if (resetSignal === lastResetSignal.current) return;
+    lastResetSignal.current = resetSignal;
+    setSource('');
+    setReviewOpen(false);
+    setCopiedKey('');
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(REVIEW_STORAGE_KEY);
+    } catch {}
+  }, [resetSignal]);
 
   const copy = async (text, key) => {
     try {

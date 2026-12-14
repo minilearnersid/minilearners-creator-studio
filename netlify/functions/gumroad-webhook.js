@@ -1,7 +1,7 @@
 
 import crypto from "node:crypto";
 
-const PRODUCT_ID = "uytul";
+const PRODUCT_PERMALINK = "mcs-fullaccess";
 
 function respond(status, message) {
   return new Response(JSON.stringify({ message }), {
@@ -28,7 +28,11 @@ function verifySignature(rawBody, header, secret) {
   const timestamp = parts.t;
   const signature = parts.v1;
 
-  if (!timestamp || !signature || !/^[a-f0-9]{64}$/i.test(signature)) {
+  if (
+    !timestamp ||
+    !signature ||
+    !/^[a-f0-9]{64}$/i.test(signature)
+  ) {
     return false;
   }
 
@@ -49,7 +53,10 @@ function verifySignature(rawBody, header, secret) {
   const a = Buffer.from(expected, "hex");
   const b = Buffer.from(signature, "hex");
 
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+  return (
+    a.length === b.length &&
+    crypto.timingSafeEqual(a, b)
+  );
 }
 
 export default async (request) => {
@@ -67,7 +74,9 @@ export default async (request) => {
 
   try {
     const rawBody = await request.text();
-    const signature = request.headers.get("x-gumroad-signature");
+    const signature = request.headers.get(
+      "x-gumroad-signature"
+    );
 
     if (!verifySignature(rawBody, signature, secret)) {
       return respond(401, "Invalid notification signature");
@@ -77,17 +86,18 @@ export default async (request) => {
     const saleId = params.get("sale_id");
     const event = params.get("resource_name") || "sale";
 
-    if (!saleId) {
-      return respond(200, "No sale ID; nothing to process");
+    if (event !== "sale") {
+      return respond(200, "Event ignored; no activation performed");
     }
 
-    if (event !== "sale") {
-      return respond(200, "Non-sale event received; no activation performed");
+    if (!saleId) {
+      return respond(400, "Missing sale ID");
     }
 
     const url = new URL(
       `https://api.gumroad.com/v2/sales/${encodeURIComponent(saleId)}`
     );
+
     url.searchParams.set("access_token", token);
 
     const apiResponse = await fetch(url);
@@ -100,8 +110,12 @@ export default async (request) => {
 
     const sale = result.sale;
 
-    if (String(sale.id) !== saleId || sale.product_id !== PRODUCT_ID) {
-      return respond(200, "Sale does not match Full Access product");
+    const matchesProduct =
+      sale.product_id === PRODUCT_PERMALINK ||
+      sale.product_permalink === PRODUCT_PERMALINK;
+
+    if (String(sale.id) !== saleId || !matchesProduct) {
+      return respond(200, "Sale does not match MiniLearners Full Access");
     }
 
     if (
@@ -113,12 +127,17 @@ export default async (request) => {
       return respond(200, "Refunded or disputed sale; no activation");
     }
 
-    console.log("Verified Full Access sale:", sale.id);
+    if (sale.test) {
+      return respond(200, "Test sale verified; no activation performed");
+    }
+
+    console.log("Verified MiniLearners Full Access sale:", sale.id);
 
     return respond(
       200,
       "Purchase verified. Activation issuance is not enabled yet."
     );
+
   } catch (error) {
     console.error("Gumroad webhook processing failed:", error);
     return respond(500, "Webhook processing failed");

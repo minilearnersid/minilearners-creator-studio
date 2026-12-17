@@ -926,6 +926,10 @@ const authStyles = `
 .ml-auth-form label{display:grid;gap:7px;font-size:13px;font-weight:650;color:#435247}
 .ml-auth-form input{width:100%;box-sizing:border-box;border:1px solid #dcded3;border-radius:10px;padding:12px 13px;background:#fff;font:inherit;font-size:14px;color:#28362d;outline:none}
 .ml-auth-form input:focus{border-color:#839978;box-shadow:0 0 0 3px rgba(131,153,120,.15)}
+.ml-password-wrap{position:relative;width:100%}
+.ml-password-wrap input{padding-right:68px}
+.ml-password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#647d57;font:inherit;font-size:12px;font-weight:750;cursor:pointer;padding:6px 4px}
+.ml-password-toggle:focus-visible{outline:2px solid #839978;outline-offset:2px;border-radius:5px}
 .ml-auth-submit{width:100%;justify-content:center;margin-top:4px}
 .ml-auth-submit:disabled{opacity:.55;cursor:not-allowed}
 .ml-auth-text-link{justify-self:end;border:0;background:none;color:#647d57;font-size:12px;font-weight:650;cursor:pointer;padding:0}
@@ -951,6 +955,7 @@ function App() {
   const [authEmail, setAuthEmail] = useState('');
   const [authUsername, setAuthUsername] = useState('');
   const [authPassword, setAuthPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authMessage, setAuthMessage] = useState('');
   const [page, setPage] = useState('dashboard');
@@ -1101,6 +1106,7 @@ function App() {
     setAuthMode(mode);
     setAuthMessage('');
     setAuthPassword('');
+    setShowPassword(false);
     setAuthOpen(true);
   };
 
@@ -1681,7 +1687,31 @@ function App() {
         <form className="ml-auth-form" onSubmit={submitAuth}>
           {authMode === 'signup' && <label>Username<input type="text" value={authUsername} onChange={(event) => setAuthUsername(event.target.value)} autoComplete="username" minLength={3} maxLength={30} pattern="[A-Za-z0-9_]{3,30}" required placeholder="Choose a username"/><small>3–30 characters. Letters, numbers, and underscores only.</small></label>}
           <label>Email address<input type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} autoComplete="email" required placeholder="you@example.com"/></label>
-          {authMode !== 'reset' && <label>{authMode === 'update' ? 'New password' : 'Password'}<input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} minLength={8} required placeholder="At least 8 characters"/></label>}
+          {authMode !== 'reset' && (
+            <label>
+              {authMode === 'update' ? 'New password' : 'Password'}
+              <div className="ml-password-wrap">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={authPassword}
+                  onChange={(event) => setAuthPassword(event.target.value)}
+                  autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'}
+                  minLength={8}
+                  required
+                  placeholder="At least 8 characters"
+                />
+                <button
+                  className="ml-password-toggle"
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+            </label>
+          )}
           {authMode === 'signin' && <button className="ml-auth-text-link" type="button" onClick={() => { setAuthMode('reset'); setAuthMessage(''); }}>Forgot password?</button>}
           <button className="primary-btn ml-auth-submit" type="submit" disabled={authBusy || !supabase}>{authBusy ? 'Please wait…' : authMode === 'signup' ? 'Create account' : authMode === 'reset' ? 'Send reset link' : authMode === 'update' ? 'Update password' : 'Sign in'} <ArrowRight size={15}/></button>
         </form>

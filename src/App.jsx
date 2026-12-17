@@ -937,7 +937,7 @@ const authStyles = `
 .ml-auth-switch button{border:0;background:none;color:#5e7852;font:inherit;font-weight:750;cursor:pointer;padding:0 2px}
 .ml-auth-guest{display:block;margin:15px auto 0;border:0;background:none;color:#7a827b;font-size:12px;cursor:pointer}
 .ml-auth-notice,.ml-auth-message{font-size:12px;line-height:1.55;padding:11px 13px;border-radius:10px;margin-top:14px;background:#f3f0e8;color:#665f4f}
-.ml-auth-message{background:#edf3e9;color:#435d3c}.ml-trial-status{margin-top:12px;font-size:12px;line-height:1.5;color:#65735f}.ml-generation-message{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f3f0e8;color:#5f604e;font-size:12px;line-height:1.5}
+.ml-auth-message{background:#edf3e9;color:#435d3c}.ml-auth-message.error{background:#fff0ed;color:#934438}.ml-trial-status{margin-top:12px;font-size:12px;line-height:1.5;color:#65735f}.ml-generation-message{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f3f0e8;color:#5f604e;font-size:12px;line-height:1.5}
 @media(max-width:520px){.ml-auth-dialog{padding:28px 22px;border-radius:18px}.ml-auth-dialog h2{font-size:26px}}
 `;
 
@@ -958,6 +958,7 @@ function App() {
   const [showPassword, setShowPassword] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authMessage, setAuthMessage] = useState('');
+  const [authMessageType, setAuthMessageType] = useState('success');
   const [page, setPage] = useState('dashboard');
 
   useEffect(() => {
@@ -1045,7 +1046,8 @@ function App() {
   const submitAuth = async (event) => {
     event.preventDefault();
     if (!supabase) {
-      setAuthMessage('Account access is not configured yet. Add the Supabase environment variables in Netlify to enable sign-in.');
+      setAuthMessageType('error');
+      setAuthMessage('Account access is not configured yet. Please try again later.');
       return;
     }
     setAuthBusy(true);
@@ -1054,12 +1056,31 @@ function App() {
       if (authMode === 'update') {
         const { error } = await supabase.auth.updateUser({ password: authPassword });
         if (error) throw error;
+        setAuthMessageType('success');
         setAuthMessage('Your password has been updated.');
       } else if (authMode === 'signup') {
         const normalizedUsername = authUsername.trim().toLowerCase();
         if (!/^[a-zA-Z0-9_]{3,30}$/.test(normalizedUsername)) {
-          throw new Error('Username must be 3–30 characters and contain only letters, numbers, or underscores.');
+          setAuthMessageType('error');
+          setAuthMessage('Username must be 3–30 characters and contain only letters, numbers, or underscores.');
+          return;
         }
+
+        // Check username availability before calling Supabase Auth. The RPC only
+        // returns true/false and does not expose profile or account information.
+        const { data: usernameAvailable, error: usernameCheckError } = await supabase.rpc(
+          'is_username_available',
+          { p_username: normalizedUsername }
+        );
+        if (usernameCheckError) {
+          throw new Error('We could not check that username right now. Please try again.');
+        }
+        if (usernameAvailable !== true) {
+          setAuthMessageType('error');
+          setAuthMessage('This username is already taken. Please choose another username.');
+          return;
+        }
+
         const { data, error } = await supabase.auth.signUp({
           email: authEmail.trim(),
           password: authPassword,
@@ -1069,6 +1090,7 @@ function App() {
           }
         });
         if (error) throw error;
+        setAuthMessageType('success');
         setAuthMessage(data.session
           ? 'Your account has been created and you are signed in.'
           : 'Check your email for the confirmation link to finish creating your account.');
@@ -1077,6 +1099,7 @@ function App() {
           redirectTo: `${window.location.origin}/`
         });
         if (error) throw error;
+        setAuthMessageType('success');
         setAuthMessage('If an account exists for that email, a password-reset link has been sent.');
       } else {
         const { error } = await supabase.auth.signInWithPassword({
@@ -1086,7 +1109,17 @@ function App() {
         if (error) throw error;
       }
     } catch (error) {
-      setAuthMessage(error?.message || 'We could not complete that request. Please try again.');
+      const message = String(error?.message || '').toLowerCase();
+      setAuthMessageType('error');
+      if (message.includes('already registered') || message.includes('user already exists')) {
+        setAuthMessage('An account with this email address already exists. Please sign in instead.');
+      } else if (message.includes('duplicate key') || message.includes('profiles_username')) {
+        setAuthMessage('This username is already taken. Please choose another username.');
+      } else if (authMode === 'signup' && message.includes('database error')) {
+        setAuthMessage('We could not create your account right now. Please try another username or try again later.');
+      } else {
+        setAuthMessage(error?.message || 'We could not complete that request. Please try again.');
+      }
     } finally {
       setAuthBusy(false);
     }
@@ -1105,6 +1138,7 @@ function App() {
   const openAuth = (mode = 'signin') => {
     setAuthMode(mode);
     setAuthMessage('');
+    setAuthMessageType('success');
     setAuthPassword('');
     setShowPassword(false);
     setAuthOpen(true);
@@ -1716,7 +1750,7 @@ function App() {
           <button className="primary-btn ml-auth-submit" type="submit" disabled={authBusy || !supabase}>{authBusy ? 'Please wait…' : authMode === 'signup' ? 'Create account' : authMode === 'reset' ? 'Send reset link' : authMode === 'update' ? 'Update password' : 'Sign in'} <ArrowRight size={15}/></button>
         </form>
         {!supabase && <div className="ml-auth-notice" role="status">Authentication is not connected yet. Configure the two Supabase environment variables in Netlify to activate these forms. You can continue using the guest workspace.</div>}
-        {authMessage && <div className="ml-auth-message" role="status">{authMessage}</div>}
+        {authMessage && <div className={`ml-auth-message ${authMessageType === 'error' ? 'error' : ''}`} role={authMessageType === 'error' ? 'alert' : 'status'}>{authMessage}</div>}
         <div className="ml-auth-switch">
            {authMode === 'signup' ? <>Already have an account? <button type="button" onClick={() => { setAuthMode('signin'); setAuthMessage(''); }}>Sign in</button></> :
            authMode === 'reset' || authMode === 'update' ? <button type="button" onClick={() => { setAuthMode('signin'); setAuthMessage(''); }}>Back to sign in</button> :

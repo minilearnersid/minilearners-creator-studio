@@ -1,7 +1,7 @@
 
 import crypto from "node:crypto";
 
-const PRODUCT_ID = "uytul";
+const PRODUCT_ID = "UMI6K9Y5T3guG0gh380g==";
 const ACTIVATION_DAYS = 30;
 const DEFAULT_RESEND_FROM = "MiniLearners <onboarding@resend.dev>";
 

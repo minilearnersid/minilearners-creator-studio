@@ -950,6 +950,10 @@ function App() {
   const [generationMessage, setGenerationMessage] = useState('');
   const [accountDataLoading, setAccountDataLoading] = useState(false);
   const [accountDataError, setAccountDataError] = useState('');
+  const [activationCode, setActivationCode] = useState('');
+  const [activationBusy, setActivationBusy] = useState(false);
+  const [activationMessage, setActivationMessage] = useState('');
+  const [activationMessageType, setActivationMessageType] = useState('success');
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState('signin');
   const [authEmail, setAuthEmail] = useState('');
@@ -1042,6 +1046,54 @@ function App() {
     loadAccountData();
     return () => { active = false; };
   }, [session?.user?.id]);
+
+  const redeemActivationCode = async (event) => {
+    event.preventDefault();
+    if (!supabase || !session?.user?.id) {
+      setActivationMessageType('error');
+      setActivationMessage('Please sign in to your MiniLearners account before redeeming a code.');
+      return;
+    }
+
+    const code = activationCode.trim();
+    if (!code) {
+      setActivationMessageType('error');
+      setActivationMessage('Please enter your activation code.');
+      return;
+    }
+
+    setActivationBusy(true);
+    setActivationMessage('');
+    try {
+      const { data, error } = await supabase.rpc('redeem_activation_code', { p_code: code });
+      if (error) throw error;
+      if (!data?.success) {
+        const reasonMessages = {
+          not_authenticated: 'Please sign in before redeeming your activation code.',
+          invalid_code: 'We could not find that activation code. Please check it and try again.',
+          code_unavailable: 'This activation code has already been used or is no longer valid.',
+          expired: 'This activation code has expired. Please contact MiniLearners support.',
+          email_mismatch: 'Please sign in with the verified email address used for your purchase.',
+          email_unavailable: 'We could not verify your account email. Please sign out and sign in again.'
+        };
+        setActivationMessageType('error');
+        setActivationMessage(reasonMessages[data?.reason] || data?.message || 'We could not activate Full Access. Please try again or contact support.');
+        return;
+      }
+
+      // The RPC updates the entitlement in the same database transaction.
+      // Reflect its confirmed success immediately in the signed-in UI.
+      setAccountEntitlement({ access_level: 'full_access', status: 'active' });
+      setActivationCode('');
+      setActivationMessageType('success');
+      setActivationMessage(data.message || 'Full Access has been activated successfully.');
+    } catch (error) {
+      setActivationMessageType('error');
+      setActivationMessage(error?.message || 'We could not activate your code. Please try again.');
+    } finally {
+      setActivationBusy(false);
+    }
+  };
 
   const submitAuth = async (event) => {
     event.preventDefault();
@@ -1652,6 +1704,28 @@ function App() {
             {session && accountDataError && <div className="settings-info-box"><strong>We could not verify your access.</strong><p>{accountDataError}</p></div>}
             {session && accountEntitlement && <div className="settings-detail-row"><span>Entitlement status</span><strong>{String(accountEntitlement.status || 'Unknown').toUpperCase()}</strong></div>}
             {session && !isFullAccess && trialUsage && <div className="settings-detail-row"><span>Free packages remaining</span><strong>{freePackagesRemaining} of 2</strong></div>}
+            {session && !isFullAccess && <form onSubmit={redeemActivationCode} className="settings-info-box" style={{ marginTop: 18 }}>
+              <strong>Have an activation code?</strong>
+              <p>Enter the single-use code from your MiniLearners purchase email. Make sure you are signed in with the same email address used at checkout.</p>
+              <label style={{ display: 'block', marginTop: 12, fontSize: 12, fontWeight: 700, color: '#465442' }} htmlFor="ml-activation-code">Activation code</label>
+              <input
+                id="ml-activation-code"
+                type="text"
+                value={activationCode}
+                onChange={(event) => { setActivationCode(event.target.value); if (activationMessage) setActivationMessage(''); }}
+                placeholder="Enter your activation code"
+                autoComplete="off"
+                spellCheck="false"
+                maxLength={100}
+                disabled={activationBusy}
+                style={{ display: 'block', width: '100%', boxSizing: 'border-box', marginTop: 7, padding: '12px 13px', border: '1px solid #d9e1d4', borderRadius: 9, background: '#fff', color: '#354334', font: 'inherit', fontSize: 14 }}
+              />
+              <button className="primary-btn" type="submit" disabled={activationBusy || !activationCode.trim()} style={{ marginTop: 12, width: '100%', justifyContent: 'center', opacity: activationBusy || !activationCode.trim() ? 0.65 : 1 }}>
+                {activationBusy ? 'Checking code…' : 'Activate Full Access'} <ArrowRight size={15}/>
+              </button>
+              {activationMessage && <p role="status" aria-live="polite" style={{ margin: '12px 0 0', color: activationMessageType === 'error' ? '#934438' : '#435d3c', fontWeight: 650 }}>{activationMessage}</p>}
+            </form>}
+            {session && isFullAccess && <div className="settings-info-box" style={{ marginTop: 18 }}><strong>Full Access is active!</strong><p>Your MiniLearners account has unlimited access to Storybook Studio and Worksheet Studio.</p></div>}
             <div className="settings-subheading">Full Access includes</div><div className="settings-benefit-list"><span>✓ Storybook Studio</span><span>✓ Worksheet Studio</span><span>✓ Unlimited prompt packages</span><span>✓ Projects and saved prompts</span><span>✓ Access across your devices</span></div>
             <div className="settings-info-box"><strong>One-time purchase. No subscription.</strong><p>Indonesia and Malaysia customers will use Lynk.id. Other international customers will use Gumroad. Prices will be shown on the relevant storefront, not inside the app.</p></div>
             <div className="settings-storefronts">

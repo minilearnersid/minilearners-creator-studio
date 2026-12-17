@@ -48,7 +48,6 @@ function verifySignature(rawBody, header, secret) {
     .createHmac("sha256", secret)
     .update(`${timestamp}.${rawBody}`)
     .digest("hex");
-
   const a = Buffer.from(expected, "hex");
   const b = Buffer.from(signature, "hex");
   const valid = a.length === b.length && crypto.timingSafeEqual(a, b);
@@ -201,9 +200,7 @@ export default async (request) => {
 
   const secret = process.env.GUMROAD_PING_SECRET;
   const token = process.env.GUMROAD_ACCESS_TOKEN;
-  const supabaseUrl = (
-    process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || ""
-  ).replace(/\/$/, "");
+  const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const resendApiKey = process.env.RESEND_API_KEY;
   const resendFrom = process.env.RESEND_FROM_EMAIL || DEFAULT_RESEND_FROM;
@@ -229,7 +226,6 @@ export default async (request) => {
 
     const verification = verifySignature(rawBody, signature, secret);
     console.info("Gumroad signature verification:", verification.reason);
-
     if (!verification.valid) {
       return respond(401, "Invalid notification signature");
     }
@@ -268,6 +264,8 @@ export default async (request) => {
     console.info("Gumroad sale verified against API:", {
       saleIdMatches: String(sale.id) === saleId,
       productMatches,
+      expectedProductId: PRODUCT_ID,
+      actualProductId: String(sale.product_id ?? "MISSING"),
       emailPresent: Boolean(sale.email),
       refunded: Boolean(sale.refunded),
       partiallyRefunded: Boolean(sale.partially_refunded),
@@ -295,7 +293,6 @@ export default async (request) => {
     }
 
     const existing = await getExistingActivation(supabaseUrl, serviceKey, saleId);
-
     if (existing.length > 0) {
       console.info("Activation already exists for verified Gumroad sale:", {
         saleId,
@@ -338,7 +335,6 @@ export default async (request) => {
           cleanupMessage: cleanupError.message,
         });
       }
-
       throw emailError;
     }
 

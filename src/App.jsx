@@ -1090,10 +1090,20 @@ function App() {
           }
         });
         if (error) throw error;
+
+        // Supabase may intentionally return an obfuscated signup response for an
+        // email that already has an account. An empty identities array is the
+        // client-side signal for that case when email confirmation is enabled.
+        if (Array.isArray(data?.user?.identities) && data.user.identities.length === 0) {
+          setAuthMessageType('error');
+          setAuthMessage('An account with this email address already exists. Please sign in instead, or use Forgot password? if you cannot remember your password.');
+          return;
+        }
+
         setAuthMessageType('success');
         setAuthMessage(data.session
           ? 'Your account has been created and you are signed in.'
-          : 'Check your email for the confirmation link to finish creating your account.');
+          : 'If this is a new email address, check your inbox for the confirmation link. If you have registered before, please sign in instead.');
       } else if (authMode === 'reset') {
         const { error } = await supabase.auth.resetPasswordForEmail(authEmail.trim(), {
           redirectTo: `${window.location.origin}/`

@@ -259,13 +259,21 @@ export default async (request) => {
     }
 
     const sale = saleResult.sale;
-    const productMatches = String(sale.product_id) === PRODUCT_ID;
+    const actualProductId = String(sale.product_id ?? "");
+    const productMatches = actualProductId.trim() === PRODUCT_ID.trim();
+
+    console.info("Product ID character check:", {
+      expectedLength: PRODUCT_ID.length,
+      actualLength: actualProductId.length,
+      expectedJson: JSON.stringify(PRODUCT_ID),
+      actualJson: JSON.stringify(actualProductId),
+    });
 
     console.info("Gumroad sale verified against API:", {
       saleIdMatches: String(sale.id) === saleId,
       productMatches,
       expectedProductId: PRODUCT_ID,
-      actualProductId: String(sale.product_id ?? "MISSING"),
+      actualProductId: actualProductId || "MISSING",
       emailPresent: Boolean(sale.email),
       refunded: Boolean(sale.refunded),
       partiallyRefunded: Boolean(sale.partially_refunded),

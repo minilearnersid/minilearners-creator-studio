@@ -990,6 +990,47 @@ function App() {
     };
   }, []);
 
+  // Recover payments that arrived before this account's email was verified.
+  // The Netlify function validates the Supabase access token server-side and
+  // invokes the service-role-only recovery RPC without exposing the service key.
+  useEffect(() => {
+    const user = session?.user;
+    const accessToken = session?.access_token;
+    const emailConfirmed = Boolean(user?.email_confirmed_at || user?.confirmed_at);
+    if (!supabase || !user?.id || !accessToken || !emailConfirmed) return undefined;
+
+    let active = true;
+    const recoverPendingPayment = async () => {
+      try {
+        const response = await fetch('/.netlify/functions/recover-pending-payment', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': 'application/json'
+          }
+        });
+        const result = await response.json().catch(() => null);
+        if (!response.ok || result?.success !== true) {
+          throw new Error(result?.message || `Payment recovery failed (${response.status})`);
+        }
+
+        if (active && Number(result.recovered_payments || 0) > 0 && result.access_level === 'full_access') {
+          // The recovery RPC has already committed this entitlement. Reflect its
+          // confirmed result directly so a concurrent initial account load cannot
+          // overwrite the upgraded state with an earlier read.
+          setAccountEntitlement({ access_level: 'full_access', status: 'active' });
+        }
+      } catch (error) {
+        // Do not block sign-in or expose internal recovery details in the UI.
+        // The server logs retain the diagnostic response for troubleshooting.
+        console.error('Pending payment recovery could not be completed:', error);
+      }
+    };
+
+    recoverPendingPayment();
+    return () => { active = false; };
+  }, [session?.user?.id, session?.user?.email_confirmed_at, session?.user?.confirmed_at, session?.access_token]);
+
   // Load the signed-in user's profile and entitlement from their own RLS-protected rows.
   useEffect(() => {
     const userId = session?.user?.id;
